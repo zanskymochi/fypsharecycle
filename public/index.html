@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShareCycle | Derma Barangan Terpakai Komuniti</title>
+  <meta name="description" content="ShareCycle menghubungkan penderma dengan penerima secara terus dan telus untuk berkongsi barangan terpakai secara percuma.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Langkau ke kandungan utama</a>
+
+  <header id="site-header"></header>
+
+  <main id="main-content">
+    <section class="hero-banner" aria-labelledby="hero-heading">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <h1 id="hero-heading">
+            Beri Barangan Anda
+            <span class="hero-highlight">Kehidupan Baharu</span>
+          </h1>
+          <p>ShareCycle menghubungkan penderma dengan penerima secara terus dan telus. Senaraikan baju, perabot, seluar, atau buku yang tidak lagi digunakan untuk disalurkan kepada jiran dan komuniti yang memerlukan.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/post.html">Mula Menderma (Percuma)</a>
+            <a class="btn btn-hero-outline" href="#katalog">Cari Barangan Komuniti</a>
+          </div>
+        </div>
+
+        <form class="quick-search-box" id="quick-search-form" role="search" aria-label="Carian pantas katalog">
+          <label for="quick-search-input">Cari sumbangan mengikut nama barang atau kawasan</label>
+          <div class="quick-search-row">
+            <input
+              class="field-input"
+              id="quick-search-input"
+              name="q"
+              type="search"
+              placeholder="Contoh: sofa, buku rujukan, Bangi"
+            >
+            <button class="btn btn-primary" type="submit">Cari</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="features-section" aria-labelledby="why-heading">
+      <div class="container">
+        <div class="section-heading-block">
+          <h2 id="why-heading">Mengapa Komuniti Memilih ShareCycle</h2>
+          <p>Direka khas untuk memudahkan kejiranan di Malaysia saling berkongsi dan menderma barangan.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <h3>Hubungan Terus &amp; Telus</h3>
+            <p>Penderma dan penerima berkomunikasi secara terus tanpa melalui orang tengah atau caj tersembunyi.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Carian Ikut Lokasi Terdekat</h3>
+            <p>Cari barangan mengikut kawasan perumahan atau bandar untuk penyerahan yang mudah.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Pengurusan Senarai Mudah</h3>
+            <p>Muat naik gambar baju, perabot atau buku anda dengan cepat dalam beberapa langkah sahaja.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Kemas Kini Status Jelas</h3>
+            <p>Setiap iklan memaparkan status Tersedia, Ditempah, atau Sudah Diambil supaya penerima tidak tertanya-tanya.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalog-section" id="katalog" aria-labelledby="catalog-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 id="catalog-heading">Sumbangan Terkini Daripada Komuniti</h2>
+            <p class="result-count" id="result-count" aria-live="polite"></p>
+          </div>
+          <a class="nav-link" href="/post.html">Sumbang Barangan Anda</a>
+        </div>
+
+        <form class="filter-panel" id="filter-form" aria-label="Penapis katalog barangan">
+          <div class="filter-grid">
+            <div class="field">
+              <label for="filter-category">Kategori</label>
+              <select class="field-select" id="filter-category" name="category">
+                <option value="">Semua kategori</option>
+                <option value="Perabot">Perabot</option>
+                <option value="Elektronik">Elektronik</option>
+                <option value="Buku &amp; Alat Tulis">Buku &amp; Alat Tulis</option>
+                <option value="Pakaian">Pakaian</option>
+                <option value="Perkakas Dapur">Perkakas Dapur</option>
+                <option value="Kanak-kanak">Kanak-kanak</option>
+                <option value="Lain-lain">Lain-lain</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="filter-condition">Keadaan</label>
+              <select class="field-select" id="filter-condition" name="condition">
+                <option value="">Semua keadaan</option>
+                <option value="Seperti Baharu">Seperti Baharu</option>
+                <option value="Baik">Baik</option>
+                <option value="Perlu Baiki Ringan">Perlu Baiki Ringan</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="filter-status">Status</label>
+              <select class="field-select" id="filter-status" name="status">
+                <option value="">Semua status</option>
+                <option value="Tersedia">Tersedia</option>
+                <option value="Ditempah">Ditempah</option>
+                <option value="Sudah Diambil">Sudah Diambil</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="filter-area">Kawasan</label>
+              <input
+                class="field-input"
+                id="filter-area"
+                name="area"
+                type="text"
+                placeholder="Contoh: Shah Alam, Bangi"
+              >
+            </div>
+
+            <button class="btn btn-secondary" type="button" id="reset-filters-btn">Set Semula</button>
+          </div>
+        </form>
+
+        <div id="catalog-container" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script type="module" src="/js/catalog.js"></script>
+</body>
+</html>

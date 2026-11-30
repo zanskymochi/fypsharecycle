@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iklan Saya | ShareCycle</title>
+  <meta name="description" content="Urus iklan barangan terpakai anda dan semak permohonan ambil barang daripada komuniti.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Langkau ke kandungan utama</a>
+
+  <header id="site-header"></header>
+
+  <main id="main-content">
+    <div class="container">
+      <div class="page-head">
+        <h1>Iklan Saya &amp; Permohonan</h1>
+        <p>Kemas kini status barang yang anda kongsi, luluskan permohonan masuk, atau semak status barang yang anda mohon.</p>
+      </div>
+
+      <div id="dashboard-gate"></div>
+
+      <section id="dashboard-workspace" hidden aria-label="Ruang kerja pengurusan iklan">
+        <div class="tab-list" role="tablist" aria-label="Bahagian pengurusan akaun">
+          <button
+            class="tab-btn"
+            type="button"
+            role="tab"
+            id="tab-listings"
+            aria-selected="true"
+            aria-controls="panel-listings"
+          >
+            Iklan Saya
+          </button>
+          <button
+            class="tab-btn"
+            type="button"
+            role="tab"
+            id="tab-incoming"
+            aria-selected="false"
+            aria-controls="panel-incoming"
+          >
+            Permohonan Masuk
+          </button>
+          <button
+            class="tab-btn"
+            type="button"
+            role="tab"
+            id="tab-outgoing"
+            aria-selected="false"
+            aria-controls="panel-outgoing"
+          >
+            Permohonan Saya
+          </button>
+        </div>
+
+        <div class="tab-panel" id="panel-listings" role="tabpanel" aria-labelledby="tab-listings"></div>
+        <div class="tab-panel" id="panel-incoming" role="tabpanel" aria-labelledby="tab-incoming" hidden></div>
+        <div class="tab-panel" id="panel-outgoing" role="tabpanel" aria-labelledby="tab-outgoing" hidden></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="dashboard-delete-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="dashboard-delete-title">
+      <div class="modal-header">
+        <h2 id="dashboard-delete-title">Padam iklan ini?</h2>
+        <button type="button" class="modal-close" id="close-dashboard-delete" aria-label="Tutup dialog pengesahan">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <p id="dashboard-delete-copy">Iklan ini bersama gambar dan semua permohonan berkaitan akan dipadamkan secara kekal.</p>
+      <div class="action-row" style="margin-top: 1.25rem;">
+        <button class="btn btn-danger" type="button" id="confirm-dashboard-delete">Ya, Padam Iklan</button>
+        <button class="btn btn-secondary" type="button" id="cancel-dashboard-delete">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <footer id="site-footer"></footer>
+
+  <script type="module" src="/js/dashboard.js"></script>
+</body>
+</html>

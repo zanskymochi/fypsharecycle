@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Butiran Barang | ShareCycle</title>
+  <meta name="description" content="Lihat maklumat lengkap barangan terpakai percuma dan hantar permohonan untuk mengambilnya.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Langkau ke kandungan utama</a>
+
+  <header id="site-header"></header>
+
+  <main id="main-content">
+    <div class="container">
+      <div class="page-head">
+        <a class="breadcrumb" href="/index.html">Kembali ke Katalog</a>
+        <h1 id="item-page-heading">Butiran Barangan</h1>
+      </div>
+
+      <div id="item-detail-container" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="request-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="request-modal-title">
+      <div class="modal-header">
+        <h2 id="request-modal-title">Mohon Ambil Barang</h2>
+        <button type="button" class="modal-close" id="close-request-modal" aria-label="Tutup borang permohonan">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <form class="form-stack" id="request-form" novalidate>
+        <div class="alert alert-error" id="request-form-error" role="alert" hidden></div>
+
+        <div class="field">
+          <label for="request-contact">Nombor telefon, WhatsApp, atau e-mel anda</label>
+          <input
+            class="field-input"
+            id="request-contact"
+            name="contactInfo"
+            type="text"
+            required
+            placeholder="Contoh: 012-3456789 atau nama@emel.com"
+          >
+          <span class="field-hint">Hanya pemilik iklan ini akan melihat maklumat hubungan anda.</span>
+        </div>
+
+        <div class="field">
+          <label for="request-message">Cadangan masa ambil dan nota ringkas</label>
+          <textarea
+            class="field-textarea"
+            id="request-message"
+            name="message"
+            required
+            placeholder="Contoh: Saya boleh datang ambil pada hari Sabtu petang sekitar kawasan anda."
+          ></textarea>
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-accent" type="submit" id="submit-request-btn">Hantar Permohonan</button>
+          <button class="btn btn-secondary" type="button" id="cancel-request-btn">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="delete-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+      <div class="modal-header">
+        <h2 id="delete-modal-title">Padam iklan ini?</h2>
+        <button type="button" class="modal-close" id="close-delete-modal" aria-label="Tutup dialog pengesahan">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <p>Iklan ini bersama gambar dan semua permohonan berkaitan akan dipadamkan secara kekal.</p>
+      <div class="action-row" style="margin-top: 1.25rem;">
+        <button class="btn btn-danger" type="button" id="confirm-delete-btn">Ya, Padam Iklan</button>
+        <button class="btn btn-secondary" type="button" id="cancel-delete-btn">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <footer id="site-footer"></footer>
+
+  <script type="module" src="/js/item.js"></script>
+</body>
+</html>
