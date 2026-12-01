@@ -1,7 +1,7 @@
 # DESIGN.md: ShareCycle
 
 ## Design Read
-Reading this as: platform derma dan perkongsian barangan terpakai percuma untuk komuniti Malaysia dalam Bahasa Melayu, mengikut rujukan visual pemilik dengan latar krim hangat (`#F9FAF7`), hijau zamrud (`#047857`), hero hijau gelap (`#0B2E22`) bersama sorotan pudina (`#34D399`), dan logo bulatan hijau `S` + `ShareCycle`, dial **ENERGY 2 / RHYTHM 2 / MOTION 1**.
+Reading this as: platform derma dan perkongsian barangan terpakai percuma untuk komuniti Malaysia dalam Bahasa Melayu, mengikut rujukan visual pemilik dengan latar krim hangat (`#F9FAF7`), hijau zamrud (`#047857`), hero hijau gelap (`#0B2E22`) bersama sorotan pudina (`#34D399`), dan logo bulatan hijau `S` + `ShareCycle`, dial **ENERGY 2 / RHYTHM 2 / MOTION 2**.
 
 ## Identiti & Nada
 - **Nama produk:** ShareCycle (`DERMA BARANGAN KOMUNITI`)
@@ -13,7 +13,7 @@ Reading this as: platform derma dan perkongsian barangan terpakai percuma untuk 
 ## Dials & Levers
 - **ENERGY 2 (Seimbang):** Hero hijau gelap yang jelas di halaman utama, diikuti seksyen manfaat, katalog komuniti, dan halaman maklumat berstruktur.
 - **RHYTHM 2 (Konsisten dengan variasi bersebab):** Hero penuh dengan dua CTA -> grid kelebihan komuniti -> katalog 4 lajur (desktop) -> jalur CTA/footer, serta susun atur khusus pada halaman Tentang Kami, Perkhidmatan, dan Hubungi Kami.
-- **MOTION 1 (Keadaan hover dan fokus sahaja):** Peralihan ringkas `150ms ease` pada hover, fokus, dan klik. Tiada animasi gelung.
+- **MOTION 2 (Scroll-reveal & peralihan halus):** Peralihan `motion.css` untuk header berkaca semasa tatal, garis bawah navigasi, hover kad/butang, zoom lembut gambar, dan `IntersectionObserver` scroll-reveal; semuanya dimatikan di bawah `prefers-reduced-motion: reduce`.
 
 ## Palet Warna (Disahkan WCAG AA)
 - `--bg-page`: `#F9FAF7` (krim hangat), `--bg-subtle`: `#EFF2EB`, `--bg-surface`: `#FFFFFF`

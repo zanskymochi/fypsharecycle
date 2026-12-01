@@ -1,4 +1,4 @@
-import { getAuthConfig, getStoredUser, logoutAccount, refreshCurrentUser } from './api.js';
+import { getStoredUser, logoutAccount, refreshCurrentUser } from './api.js';
 
 export function escapeHtml(value) {
   return String(value ?? '')
@@ -95,7 +95,6 @@ export async function initShell(activePage) {
   const footerSlot = document.getElementById('site-footer');
 
   const user = (await refreshCurrentUser()) || getStoredUser();
-  const cfg = await getAuthConfig();
 
   const navItems = [
     { id: 'catalog', href: '/index.html', label: 'Laman Utama' },
@@ -178,11 +177,6 @@ export async function initShell(activePage) {
           </ul>
         </nav>
       </div>
-      <div class="mode-notice" id="mode-notice"${cfg.mode === 'firebase' ? ' hidden' : ''}>
-        <div class="container">
-          Mod simpanan tempatan aktif kerana kunci Firebase belum diisi dalam <code>.env</code>. Rujuk <code>FIREBASE_SETUP.md</code> untuk sambungan Firestore.
-        </div>
-      </div>
     `;
 
     const menuBtn = headerSlot.querySelector('#mobile-menu-toggle');
@@ -232,5 +226,99 @@ export async function initShell(activePage) {
     `;
   }
 
+  initMotion(headerSlot);
+
   return user;
+}
+
+const REVEAL_SELECTOR = [
+  '.page-head',
+  '.section-heading-block',
+  '.feature-card',
+  '.step-card',
+  '.item-card',
+  '.faq-item',
+  '.contact-info-card',
+  '.form-card',
+  '.detail-panel',
+  '.dashboard-row',
+  '.state-panel',
+].join(', ');
+
+function initHeaderScroll(headerSlot) {
+  if (!headerSlot) return;
+  let ticking = false;
+  const update = () => {
+    headerSlot.classList.toggle('is-scrolled', window.scrollY > 8);
+    ticking = false;
+  };
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    },
+    { passive: true }
+  );
+  update();
+}
+
+function initMotion(headerSlot) {
+  initHeaderScroll(headerSlot);
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion || !('IntersectionObserver' in window)) return;
+
+  document.documentElement.classList.add('motion-ready');
+
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        el.classList.add('is-visible');
+        revealObserver.unobserve(el);
+        // Swap to the card's own hover timing once the entrance has finished.
+        const delay = parseInt(el.style.getPropertyValue('--reveal-delay'), 10) || 0;
+        setTimeout(() => el.classList.add('is-revealed'), delay + 700);
+      });
+    },
+    { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
+  );
+
+  const prepareReveal = (el) => {
+    if (el.dataset.reveal) return;
+    el.dataset.reveal = 'true';
+    const siblings = el.parentElement ? Array.from(el.parentElement.children) : [];
+    const index = Math.max(0, siblings.indexOf(el));
+    el.style.setProperty('--reveal-delay', `${Math.min(index, 6) * 70}ms`);
+    revealObserver.observe(el);
+  };
+
+  const prepareImage = (img) => {
+    if (img.dataset.fade || img.loading !== 'lazy') return;
+    img.dataset.fade = 'true';
+    if (img.complete && img.naturalWidth > 0) return;
+    img.classList.add('img-fade');
+    const done = () => img.classList.add('is-loaded');
+    img.addEventListener('load', done, { once: true });
+    img.addEventListener('error', done, { once: true });
+  };
+
+  const scan = (root) => {
+    if (!(root instanceof Element)) return;
+    if (root.matches(REVEAL_SELECTOR)) prepareReveal(root);
+    root.querySelectorAll(REVEAL_SELECTOR).forEach(prepareReveal);
+    if (root.tagName === 'IMG') prepareImage(root);
+    root.querySelectorAll('img').forEach(prepareImage);
+  };
+
+  scan(document.body);
+
+  // Catalog cards and dashboard rows are rendered after data loads.
+  new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => mutation.addedNodes.forEach(scan));
+  }).observe(document.body, { childList: true, subtree: true });
 }

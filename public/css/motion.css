@@ -1,0 +1,446 @@
+/* ShareCycle motion layer (MOTION 2): scroll reveal, soft hovers, frosted header on scroll. */
+
+:root {
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --brand-soft: #EEF7F2;
+  --shadow-green-soft: 0 8px 20px rgba(4, 120, 87, 0.2);
+  --shadow-lift: 0 12px 26px rgba(11, 46, 34, 0.09);
+}
+
+/* Keeps anchored sections clear of the sticky header. */
+html {
+  scroll-padding-top: 5.5rem;
+}
+
+/* 1. Header: compact frosted bar once the page scrolls */
+.site-header {
+  transition: background-color 250ms ease, box-shadow 250ms ease, border-color 250ms ease;
+}
+
+.header-inner {
+  transition: min-height 250ms var(--ease-out-soft);
+}
+
+.site-header.is-scrolled {
+  background-color: rgba(249, 250, 247, 0.9);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom-color: transparent;
+  box-shadow: 0 6px 20px rgba(11, 46, 34, 0.08);
+}
+
+.site-header.is-scrolled .header-inner {
+  min-height: 3.5rem;
+}
+
+.brand-badge {
+  transition: transform 300ms var(--ease-out-soft);
+}
+
+.brand-lockup:hover .brand-badge {
+  transform: rotate(-8deg) scale(1.06);
+}
+
+/* 2. Navigation: underline grows from the centre */
+.desktop-nav .nav-link {
+  position: relative;
+}
+
+.desktop-nav .nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 8px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--brand-moss);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 250ms var(--ease-out-soft);
+}
+
+.desktop-nav .nav-link:hover::after,
+.desktop-nav .nav-link[aria-current='page']::after {
+  transform: scaleX(1);
+}
+
+.nav-link:hover {
+  background-color: var(--brand-soft);
+}
+
+/* 3. Buttons: gentle lift on hover, press-down on click */
+.btn {
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    transform 200ms var(--ease-out-soft),
+    box-shadow 200ms ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-accent:hover:not(:disabled),
+.btn-hero-primary:hover:not(:disabled) {
+  box-shadow: var(--shadow-green-soft);
+}
+
+.btn-secondary:hover:not(:disabled),
+.btn-hero-outline:hover:not(:disabled) {
+  box-shadow: var(--shadow-lift);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+
+.category-pill-btn,
+.filter-chip,
+.tab-btn {
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    transform 200ms var(--ease-out-soft);
+}
+
+.category-pill-btn:active,
+.filter-chip:active,
+.tab-btn:active {
+  transform: scale(0.97);
+}
+
+/* 4. Cards: lift slightly to show they are clickable */
+.feature-card,
+.step-card,
+.contact-info-card,
+.dashboard-row {
+  transition: transform 250ms var(--ease-out-soft), box-shadow 250ms ease, border-color 200ms ease;
+}
+
+.feature-card:hover,
+.step-card:hover,
+.contact-info-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lift);
+  border-color: var(--brand-moss);
+}
+
+.item-card {
+  transition: transform 300ms var(--ease-out-soft), box-shadow 300ms ease, border-color 200ms ease;
+}
+
+.item-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px rgba(11, 46, 34, 0.1);
+}
+
+/* 5. Images: slow soft zoom and a light shade for badge legibility */
+.item-media img,
+.hero-photo-main img,
+.hero-photo-sub img {
+  transition: transform 700ms var(--ease-out-soft), filter 400ms ease, opacity 500ms ease;
+}
+
+.item-card:hover .item-media img {
+  transform: scale(1.06);
+  filter: saturate(1.08);
+}
+
+.hero-photo-main:hover img,
+.hero-photo-sub:hover img {
+  transform: scale(1.05);
+}
+
+.item-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(11, 46, 34, 0.28), transparent 55%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.item-card:hover .item-media::after {
+  opacity: 1;
+}
+
+.media-badge-tl,
+.media-badge-br {
+  z-index: 2;
+}
+
+/* Lazy images fade in once loaded instead of popping in. */
+.motion-ready img.img-fade {
+  opacity: 0;
+}
+
+.motion-ready img.img-fade.is-loaded {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 6. Scroll reveal: sections fade up as they enter the viewport */
+  .motion-ready [data-reveal]:not(.is-revealed) {
+    transition:
+      opacity 650ms var(--ease-out-soft) var(--reveal-delay, 0ms),
+      transform 650ms var(--ease-out-soft) var(--reveal-delay, 0ms);
+  }
+
+  .motion-ready [data-reveal]:not(.is-visible) {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  /* 7. Hero entrance: text rises in line by line, collage settles */
+  .hero-copy > * {
+    animation: sc-rise-in 700ms var(--ease-out-soft) both;
+  }
+
+  .hero-copy > *:nth-child(2) {
+    animation-delay: 90ms;
+  }
+
+  .hero-copy > *:nth-child(3) {
+    animation-delay: 180ms;
+  }
+
+  .hero-copy > *:nth-child(4) {
+    animation-delay: 270ms;
+  }
+
+  .hero-collage {
+    animation: sc-settle-in 900ms var(--ease-out-soft) both;
+  }
+
+  /* 8. Overlays: dialogs, mobile menu, toast and back-to-top ease in */
+  .modal-backdrop:not([hidden]) {
+    animation: sc-fade-in 200ms ease both;
+  }
+
+  .modal-backdrop:not([hidden]) .modal-dialog {
+    animation: sc-pop-in 260ms var(--ease-out-soft) both;
+  }
+
+  .mobile-drawer:not([hidden]) {
+    animation: sc-drop-in 220ms var(--ease-out-soft) both;
+  }
+
+  .toast {
+    animation: sc-rise-in 280ms var(--ease-out-soft) both;
+  }
+
+  .back-to-top-btn:not([hidden]) {
+    animation: sc-rise-in 300ms var(--ease-out-soft) both;
+  }
+}
+
+@keyframes sc-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Transform only, so the hero photo (largest paint) is never hidden. */
+@keyframes sc-settle-in {
+  from {
+    transform: translateY(12px) scale(0.985);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes sc-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sc-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sc-drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 9. Welcome Screen Overlay */
+.welcome-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+  background: radial-gradient(circle at 75% 25%, #165B43 0%, #0B2E22 70%);
+  color: #FFFFFF;
+  text-align: center;
+  transition: opacity 450ms var(--ease-out-soft), transform 450ms var(--ease-out-soft), visibility 450ms ease;
+}
+
+.welcome-screen[hidden] {
+  display: none;
+}
+
+.welcome-screen.is-leaving {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.welcome-inner {
+  max-width: 34rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.welcome-badge {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--hero-highlight);
+  color: #06281C;
+  font-size: 1.75rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 28px rgba(52, 211, 153, 0.28);
+}
+
+.welcome-inner h2 {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  color: #FFFFFF;
+  line-height: 1.15;
+}
+
+.welcome-inner p {
+  font-size: var(--text-lg);
+  color: #D9EAE1;
+  max-width: 40ch;
+}
+
+.welcome-swipe-track {
+  position: relative;
+  width: 100%;
+  max-width: 20rem;
+  height: 3.5rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  touch-action: none;
+  user-select: none;
+  margin-top: var(--space-2);
+}
+
+.welcome-swipe-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.22);
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+.welcome-swipe-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 2.5rem;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: #FFFFFF;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.welcome-swipe-thumb {
+  position: relative;
+  z-index: 2;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  border: 0;
+  background: var(--hero-highlight);
+  color: #06281C;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(6, 40, 28, 0.35);
+  touch-action: none;
+  transition: transform 240ms var(--ease-out-soft), background-color 150ms ease;
+}
+
+.welcome-swipe-thumb:hover {
+  background: #22C58B;
+}
+
+.welcome-swipe-thumb.is-dragging {
+  transition: none;
+}
+
+.welcome-swipe-hint {
+  font-size: var(--text-xs);
+  color: #CBE4D6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .welcome-inner > * {
+    animation: sc-rise-in 550ms var(--ease-out-soft) both;
+  }
+
+  .welcome-inner > *:nth-child(2) {
+    animation-delay: 80ms;
+  }
+
+  .welcome-inner > *:nth-child(3) {
+    animation-delay: 160ms;
+  }
+
+  .welcome-inner > *:nth-child(4) {
+    animation-delay: 240ms;
+  }
+}

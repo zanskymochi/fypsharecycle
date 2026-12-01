@@ -9,10 +9,19 @@ const conditionSelect = document.getElementById('filter-condition');
 const statusSelect = document.getElementById('filter-status');
 const areaInput = document.getElementById('filter-area');
 const resetBtn = document.getElementById('reset-filters-btn');
+const categoryPillsEl = document.getElementById('category-pills');
+const activeFiltersEl = document.getElementById('active-filters');
 const catalogContainer = document.getElementById('catalog-container');
 const resultCount = document.getElementById('result-count');
+const backToTopBtn = document.getElementById('back-to-top-btn');
+const welcomeScreen = document.getElementById('welcome-screen');
+const welcomeSwipeTrack = document.getElementById('welcome-swipe-track');
+const welcomeSwipeThumb = document.getElementById('welcome-swipe-thumb');
+const welcomeSwipeFill = document.getElementById('welcome-swipe-fill');
+const welcomeSwipeLabel = document.getElementById('welcome-swipe-label');
 
 let areaTimer = null;
+let searchTimer = null;
 
 function currentFilters() {
   return {
@@ -28,13 +37,56 @@ function hasActiveFilters(filters) {
   return Boolean(filters.q || filters.category || filters.condition || filters.status || filters.area);
 }
 
+function renderActiveFilterChips(filters) {
+  const labels = [
+    { key: 'q', prefix: 'Carian' },
+    { key: 'category', prefix: 'Kategori' },
+    { key: 'condition', prefix: 'Keadaan' },
+    { key: 'status', prefix: 'Status' },
+    { key: 'area', prefix: 'Kawasan' },
+  ];
+
+  const chips = labels
+    .filter(({ key }) => Boolean(filters[key]))
+    .map(
+      ({ key, prefix }) => `
+        <button
+          type="button"
+          class="filter-chip"
+          data-clear-filter="${key}"
+          aria-label="Buang penapis ${prefix}: ${escapeHtml(filters[key])}"
+        >
+          <span>${prefix}: ${escapeHtml(filters[key])}</span>
+          <span aria-hidden="true">&times;</span>
+        </button>
+      `
+    );
+
+  if (chips.length === 0) {
+    activeFiltersEl.hidden = true;
+    activeFiltersEl.innerHTML = '';
+    return;
+  }
+
+  activeFiltersEl.innerHTML = chips.join('');
+  activeFiltersEl.hidden = false;
+}
+
 function renderLoading() {
   resultCount.textContent = 'Memuatkan iklan...';
+  const skeletonCard = `
+    <div class="skeleton-card" aria-hidden="true">
+      <div class="skeleton-media"></div>
+      <div class="skeleton-body">
+        <div class="skeleton-line short"></div>
+        <div class="skeleton-line medium"></div>
+        <div class="skeleton-line"></div>
+      </div>
+    </div>
+  `;
   catalogContainer.innerHTML = `
-    <div class="state-panel" role="status">
-      <div class="loading-bar" aria-hidden="true"><div class="loading-bar-fill"></div></div>
-      <h3>Memuatkan katalog barangan terpakai</h3>
-      <p>Sila tunggu sebentar sementara senarai iklan terkini diambil daripada pelayan.</p>
+    <div class="items-grid" role="status" aria-label="Memuatkan katalog barangan terpakai">
+      ${skeletonCard.repeat(4)}
     </div>
   `;
 }
@@ -81,7 +133,7 @@ function renderItems(items) {
   const cards = items
     .map((item, idx) => {
       const media = item.imageUrl
-        ? `<img src="${escapeHtml(item.imageUrl)}" alt="Gambar ${escapeHtml(item.title)}" width="400" height="300"${
+        ? `<img src="${escapeHtml(item.imageUrl)}" alt="Gambar ${escapeHtml(item.title)}" width="400" height="300" decoding="async"${
             idx === 0 ? ' fetchpriority="high"' : ' loading="lazy"'
           }>`
         : `<div class="item-placeholder" aria-label="Tiada gambar dimuat naik">
@@ -92,7 +144,9 @@ function renderItems(items) {
       return `
         <article class="item-card">
           <div class="item-media">
-            ${media}
+            <a class="item-media-link" href="/item.html?id=${encodeURIComponent(item.id)}" aria-label="Lihat gambar dan butiran ${escapeHtml(item.title)}">
+              ${media}
+            </a>
             <span class="media-badge-tl">${escapeHtml(item.category)}</span>
             <span class="media-badge-br">${escapeHtml(item.area)}</span>
           </div>
@@ -122,8 +176,79 @@ function renderItems(items) {
   catalogContainer.innerHTML = `<div class="items-grid">${cards}</div>`;
 }
 
+let isNavigating = false;
+
+function navigateWithImageZoom(cardEl, targetUrl) {
+  if (isNavigating) return;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sourceImg = cardEl?.querySelector('.item-media img');
+
+  if (reduceMotion || !sourceImg) {
+    window.location.href = targetUrl;
+    return;
+  }
+
+  isNavigating = true;
+  const rect = sourceImg.getBoundingClientRect();
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'item-zoom-backdrop';
+
+  const clone = document.createElement('img');
+  clone.src = sourceImg.currentSrc || sourceImg.src;
+  clone.alt = '';
+  clone.className = 'item-zoom-clone';
+  clone.style.top = `${rect.top}px`;
+  clone.style.left = `${rect.left}px`;
+  clone.style.width = `${rect.width}px`;
+  clone.style.height = `${rect.height}px`;
+
+  document.body.append(backdrop, clone);
+
+  const centerX = window.innerWidth / 2;
+  const centerY = window.innerHeight / 2;
+  const cardCenterX = rect.left + rect.width / 2;
+  const cardCenterY = rect.top + rect.height / 2;
+  const deltaX = (centerX - cardCenterX) * 0.28;
+  const deltaY = (centerY - cardCenterY) * 0.28;
+
+  requestAnimationFrame(() => {
+    backdrop.classList.add('is-active');
+    clone.style.transform = `translate3d(${deltaX}px, ${deltaY}px, 0) scale(1.18)`;
+  });
+
+  setTimeout(() => {
+    window.location.href = targetUrl;
+  }, 230);
+}
+
+catalogContainer.addEventListener('click', (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) {
+    return;
+  }
+  const link = event.target.closest('.item-card a[href]');
+  if (!link) return;
+  event.preventDefault();
+  navigateWithImageZoom(link.closest('.item-card'), link.href);
+});
+
+window.addEventListener('pageshow', () => {
+  isNavigating = false;
+  document.querySelectorAll('.item-zoom-backdrop, .item-zoom-clone').forEach((el) => el.remove());
+});
+
+function syncCategoryPills(selectedCategory) {
+  if (!categoryPillsEl) return;
+  categoryPillsEl.querySelectorAll('[data-quick-category]').forEach((btn) => {
+    const val = btn.getAttribute('data-quick-category') || '';
+    btn.setAttribute('aria-pressed', String(val === selectedCategory));
+  });
+}
+
 async function loadCatalog() {
   const filters = currentFilters();
+  syncCategoryPills(filters.category);
+  renderActiveFilterChips(filters);
   renderLoading();
   try {
     const params = new URLSearchParams();
@@ -153,8 +278,48 @@ function resetFilters() {
 
 quickSearchForm.addEventListener('submit', (event) => {
   event.preventDefault();
+  clearTimeout(searchTimer);
   loadCatalog();
   document.getElementById('katalog')?.scrollIntoView({ behavior: 'smooth' });
+});
+
+quickSearchInput.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(loadCatalog, 250);
+});
+
+if (categoryPillsEl) {
+  categoryPillsEl.addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-quick-category]');
+    if (!btn) return;
+    categorySelect.value = btn.getAttribute('data-quick-category') || '';
+    loadCatalog();
+  });
+}
+
+activeFiltersEl.addEventListener('click', (event) => {
+  const chip = event.target.closest('[data-clear-filter]');
+  if (!chip) return;
+  const key = chip.getAttribute('data-clear-filter');
+  if (key === 'q') quickSearchInput.value = '';
+  if (key === 'category') categorySelect.value = '';
+  if (key === 'condition') conditionSelect.value = '';
+  if (key === 'status') statusSelect.value = '';
+  if (key === 'area') areaInput.value = '';
+  loadCatalog();
+});
+
+window.addEventListener(
+  'scroll',
+  () => {
+    backToTopBtn.hidden = window.scrollY < 360;
+  },
+  { passive: true }
+);
+
+backToTopBtn.addEventListener('click', () => {
+  const target = document.getElementById('katalog') || document.body;
+  target.scrollIntoView({ behavior: 'smooth' });
 });
 
 categorySelect.addEventListener('change', loadCatalog);
@@ -173,7 +338,128 @@ filterForm.addEventListener('submit', (event) => {
 
 resetBtn.addEventListener('click', resetFilters);
 
+function initWelcomeScreen() {
+  if (!welcomeScreen || !welcomeSwipeTrack || !welcomeSwipeThumb) return;
+  const WELCOME_KEY = 'sharecycle_welcomed';
+  const forceWelcome = new URLSearchParams(window.location.search).get('welcome') === '1';
+
+  if (!forceWelcome && sessionStorage.getItem(WELCOME_KEY) === '1') {
+    return;
+  }
+
+  let dismissed = false;
+  let dragging = false;
+  let startX = 0;
+  let currentX = 0;
+  let touchStartY = 0;
+
+  const maxOffset = () =>
+    Math.max(1, welcomeSwipeTrack.clientWidth - welcomeSwipeThumb.offsetWidth - 8);
+
+  const setThumbProgress = (offsetPx) => {
+    const limit = maxOffset();
+    const clamped = Math.max(0, Math.min(offsetPx, limit));
+    currentX = clamped;
+    const ratio = clamped / limit;
+    welcomeSwipeThumb.style.transform = `translateX(${clamped}px)`;
+    if (welcomeSwipeFill) {
+      welcomeSwipeFill.style.transform = `scaleX(${ratio})`;
+    }
+    if (welcomeSwipeLabel) {
+      welcomeSwipeLabel.style.opacity = String(Math.max(0, 1 - ratio * 1.6));
+    }
+  };
+
+  const dismissWelcome = () => {
+    if (dismissed) return;
+    dismissed = true;
+    sessionStorage.setItem(WELCOME_KEY, '1');
+    setThumbProgress(maxOffset());
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      welcomeScreen.hidden = true;
+      return;
+    }
+
+    welcomeScreen.classList.add('is-leaving');
+    setTimeout(() => {
+      welcomeScreen.hidden = true;
+      welcomeScreen.classList.remove('is-leaving');
+    }, 450);
+  };
+
+  welcomeScreen.hidden = false;
+  welcomeSwipeThumb.focus();
+
+  welcomeSwipeThumb.addEventListener('pointerdown', (event) => {
+    if (dismissed) return;
+    dragging = true;
+    startX = event.clientX - currentX;
+    welcomeSwipeThumb.classList.add('is-dragging');
+    welcomeSwipeThumb.setPointerCapture(event.pointerId);
+  });
+
+  welcomeSwipeThumb.addEventListener('pointermove', (event) => {
+    if (!dragging || dismissed) return;
+    setThumbProgress(event.clientX - startX);
+  });
+
+  const endDrag = () => {
+    if (!dragging || dismissed) return;
+    dragging = false;
+    welcomeSwipeThumb.classList.remove('is-dragging');
+    if (currentX >= maxOffset() * 0.72) {
+      dismissWelcome();
+    } else {
+      setThumbProgress(0);
+    }
+  };
+
+  welcomeSwipeThumb.addEventListener('pointerup', endDrag);
+  welcomeSwipeThumb.addEventListener('pointercancel', endDrag);
+
+  // Keyboard fallback so non-pointer users can enter with Enter, Space, ArrowRight, or Escape.
+  welcomeSwipeThumb.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      dismissWelcome();
+    }
+  });
+
+  // Also support vertical swipe-up anywhere on the welcome screen for mobile devices.
+  welcomeScreen.addEventListener(
+    'touchstart',
+    (event) => {
+      if (event.touches.length === 1) {
+        touchStartY = event.touches[0].clientY;
+      }
+    },
+    { passive: true }
+  );
+
+  welcomeScreen.addEventListener(
+    'touchend',
+    (event) => {
+      if (dismissed || !touchStartY || event.changedTouches.length === 0) return;
+      const deltaY = touchStartY - event.changedTouches[0].clientY;
+      touchStartY = 0;
+      if (deltaY >= 70) {
+        dismissWelcome();
+      }
+    },
+    { passive: true }
+  );
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !welcomeScreen.hidden) {
+      dismissWelcome();
+    }
+  });
+}
+
 async function init() {
+  initWelcomeScreen();
   await initShell('catalog');
   await loadCatalog();
 }

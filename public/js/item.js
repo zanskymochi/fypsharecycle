@@ -18,6 +18,11 @@ const closeDeleteModalBtn = document.getElementById('close-delete-modal');
 const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
 const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
 
+const lightboxModalBackdrop = document.getElementById('image-lightbox-modal');
+const closeLightboxBtn = document.getElementById('close-lightbox-modal');
+const lightboxImg = document.getElementById('lightbox-image');
+const lightboxTitle = document.getElementById('lightbox-title');
+
 let currentUser = null;
 let currentItem = null;
 
@@ -33,6 +38,11 @@ const requestModal = bindModal({
 const deleteModal = bindModal({
   backdrop: deleteModalBackdrop,
   closeBtn: closeDeleteModalBtn,
+});
+
+const lightboxModal = bindModal({
+  backdrop: lightboxModalBackdrop,
+  closeBtn: closeLightboxBtn,
 });
 
 cancelRequestBtn.addEventListener('click', () => requestModal.close());
@@ -69,7 +79,9 @@ function renderItem(item) {
 
   const isOwner = Boolean(currentUser && currentUser.uid === item.ownerId);
   const mediaMarkup = item.imageUrl
-    ? `<img src="${escapeHtml(item.imageUrl)}" alt="Gambar ${escapeHtml(item.title)}" width="800" height="600" fetchpriority="high">`
+    ? `<button type="button" class="detail-photo-btn" id="open-lightbox-btn" aria-label="Besarkan gambar ${escapeHtml(item.title)}">
+         <img src="${escapeHtml(item.imageUrl)}" alt="Gambar ${escapeHtml(item.title)}" width="800" height="600" fetchpriority="high">
+       </button>`
     : `<div class="item-placeholder">
          <span>Tiada gambar dimuat naik oleh penyumbang</span>
          <span>${escapeHtml(item.category)}</span>
@@ -197,6 +209,16 @@ function renderItem(item) {
   if (openDeleteBtn) {
     openDeleteBtn.addEventListener('click', (event) => {
       deleteModal.open(event.currentTarget);
+    });
+  }
+
+  const openLightboxBtn = document.getElementById('open-lightbox-btn');
+  if (openLightboxBtn) {
+    openLightboxBtn.addEventListener('click', (event) => {
+      lightboxTitle.textContent = item.title;
+      lightboxImg.src = item.imageUrl;
+      lightboxImg.alt = `Gambar penuh ${item.title}`;
+      lightboxModal.open(event.currentTarget);
     });
   }
 }
