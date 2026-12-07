@@ -13,6 +13,9 @@ export function createRequestsRouter({ store, requireAuth }) {
       if (item.ownerId === req.user.uid) {
         return res.status(400).json({ error: 'Anda tidak boleh memohon barang yang anda iklankan sendiri.' });
       }
+      if (item.status === 'Ditempah') {
+        return res.status(400).json({ error: 'Barang ini telah pun ditempah oleh penerima lain.' });
+      }
       if (item.status === 'Sudah Diambil') {
         return res.status(400).json({ error: 'Barang ini telah pun diambil oleh penerima lain.' });
       }
@@ -68,7 +71,18 @@ export function createRequestsRouter({ store, requireAuth }) {
   router.get('/requests/outgoing', requireAuth, async (req, res, next) => {
     try {
       const requests = await store.listOutgoingRequests(req.user.uid);
-      return res.json({ requests });
+      const enriched = await Promise.all(
+        requests.map(async (r) => {
+          if (r.status !== 'Diterima') return r;
+          const donor = await store.findUserById(r.ownerId);
+          return {
+            ...r,
+            ownerPhone: donor?.phone || '',
+            ownerEmail: donor?.email || '',
+          };
+        })
+      );
+      return res.json({ requests: enriched });
     } catch (err) {
       return next(err);
     }

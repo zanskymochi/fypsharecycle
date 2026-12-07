@@ -222,13 +222,43 @@ export class LocalJsonStore {
     this._writeDb(db);
     return record;
   }
+
+  async listAllUsers() {
+    const db = this._readDb();
+    return db.users
+      .map(({ passwordHash, ...safe }) => safe)
+      .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  }
+
+  async listAllRequests() {
+    const db = this._readDb();
+    return [...db.requests].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  }
+
+  async listContactMessages() {
+    const db = this._readDb();
+    return [...db.messages].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  }
+
+  async deleteContactMessage(id) {
+    const db = this._readDb();
+    const before = db.messages.length;
+    db.messages = db.messages.filter((msg) => msg.id !== id);
+    if (db.messages.length === before) return false;
+    this._writeDb(db);
+    return true;
+  }
 }
 
 export class FirebaseStore {
-  constructor({ db, bucket }) {
+  constructor({ db, bucket, uploadsDir }) {
     this.mode = 'firebase';
     this.db = db;
     this.bucket = bucket;
+    this.uploadsDir = uploadsDir;
+    if (this.uploadsDir) {
+      fs.mkdirSync(this.uploadsDir, { recursive: true });
+    }
   }
 
   async findUserByEmail(email) {
@@ -361,24 +391,46 @@ export class FirebaseStore {
 
   async saveImage(file) {
     if (!file) return '';
-    const objectName = `items/${Date.now()}-${crypto.randomBytes(6).toString('hex')}${extensionFromMime(file.mimetype)}`;
-    const downloadToken = crypto.randomUUID();
-    const blob = this.bucket.file(objectName);
+    const useLocalImages = process.env.FIREBASE_IMAGE_STORAGE === 'local' || !this.bucket;
 
-    await blob.save(file.buffer, {
-      resumable: false,
-      metadata: {
-        contentType: file.mimetype,
-        metadata: { firebaseStorageDownloadTokens: downloadToken },
-      },
-    });
+    if (!useLocalImages) {
+      try {
+        const objectName = `items/${Date.now()}-${crypto.randomBytes(6).toString('hex')}${extensionFromMime(file.mimetype)}`;
+        const downloadToken = crypto.randomUUID();
+        const blob = this.bucket.file(objectName);
 
-    const encodedName = encodeURIComponent(objectName);
-    return `https://firebasestorage.googleapis.com/v0/b/${this.bucket.name}/o/${encodedName}?alt=media&token=${downloadToken}`;
+        await blob.save(file.buffer, {
+          resumable: false,
+          metadata: {
+            contentType: file.mimetype,
+            metadata: { firebaseStorageDownloadTokens: downloadToken },
+          },
+        });
+
+        const encodedName = encodeURIComponent(objectName);
+        return `https://firebasestorage.googleapis.com/v0/b/${this.bucket.name}/o/${encodedName}?alt=media&token=${downloadToken}`;
+      } catch {
+        // Fall back to local uploads/ if Firebase Storage (Blaze plan) is not enabled.
+      }
+    }
+
+    const filename = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${extensionFromMime(file.mimetype)}`;
+    const dest = path.join(this.uploadsDir, filename);
+    fs.writeFileSync(dest, file.buffer);
+    return `/uploads/${filename}`;
   }
 
   async deleteImage(imageUrl) {
-    if (!imageUrl || !imageUrl.includes('/o/')) return;
+    if (!imageUrl) return;
+    if (imageUrl.startsWith('/uploads/') && this.uploadsDir) {
+      const filename = path.basename(imageUrl);
+      const fullPath = path.join(this.uploadsDir, filename);
+      if (fs.existsSync(fullPath)) {
+        fs.unlinkSync(fullPath);
+      }
+      return;
+    }
+    if (!imageUrl.includes('/o/') || !this.bucket) return;
     try {
       const match = /\/o\/([^?]+)/.exec(imageUrl);
       if (!match) return;
@@ -399,11 +451,47 @@ export class FirebaseStore {
     await ref.set(record);
     return record;
   }
+
+  async listAllUsers() {
+    const snap = await this.db.collection('users').get();
+    return snap.docs
+      .map((doc) => {
+        const { passwordHash, ...safe } = doc.data();
+        return safe;
+      })
+      .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  }
+
+  async listAllRequests() {
+    const snap = await this.db.collection('requests').get();
+    return snap.docs
+      .map((doc) => ({ id: doc.id, ...doc.data() }))
+      .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  }
+
+  async listContactMessages() {
+    const snap = await this.db.collection('messages').get();
+    return snap.docs
+      .map((doc) => ({ id: doc.id, ...doc.data() }))
+      .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  }
+
+  async deleteContactMessage(id) {
+    const ref = this.db.collection('messages').doc(id);
+    const existing = await ref.get();
+    if (!existing.exists) return false;
+    await ref.delete();
+    return true;
+  }
 }
 
 export function createStore({ firebaseContext, dataDir, uploadsDir }) {
   if (firebaseContext.mode === 'firebase') {
-    return new FirebaseStore({ db: firebaseContext.db, bucket: firebaseContext.bucket });
+    return new FirebaseStore({
+      db: firebaseContext.db,
+      bucket: firebaseContext.bucket,
+      uploadsDir,
+    });
   }
   return new LocalJsonStore({ dataDir, uploadsDir });
 }

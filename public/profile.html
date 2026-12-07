@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil Pengguna | ShareCycle</title>
+  <meta name="description" content="Lihat dan kemas kini maklumat profil pengguna berdaftar ShareCycle.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/motion.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Langkau ke kandungan utama</a>
+
+  <header id="site-header"></header>
+
+  <main id="main-content">
+    <div class="container">
+      <div class="page-head">
+        <a class="breadcrumb" href="/index.html">Kembali ke Laman Utama</a>
+        <h1 id="profile-page-heading">Profil Pengguna</h1>
+        <p id="profile-page-subtitle">Maklumat akaun komuniti dan senarai sumbangan barangan terpakai.</p>
+      </div>
+
+      <div id="profile-gate"></div>
+
+      <section class="profile-layout" id="profile-workspace" hidden aria-label="Maklumat profil">
+        <aside class="profile-summary-card" id="profile-summary"></aside>
+
+        <div id="profile-main-panel">
+          <section class="form-card" id="profile-edit-card" hidden aria-labelledby="profile-edit-heading">
+            <h2 id="profile-edit-heading" style="margin-bottom: 1rem;">Kemas Kini Profil</h2>
+            <form class="form-stack" id="profile-form" novalidate>
+              <div class="alert alert-error" id="profile-error" role="alert" hidden></div>
+              <div class="alert alert-success" id="profile-success" role="status" hidden></div>
+
+              <div class="field">
+                <label for="profile-name">Nama penuh</label>
+                <input
+                  class="field-input"
+                  id="profile-name"
+                  name="name"
+                  type="text"
+                  maxlength="80"
+                  required
+                  placeholder="Nama anda"
+                >
+              </div>
+
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="profile-area">Kawasan tempat tinggal</label>
+                  <input
+                    class="field-input"
+                    id="profile-area"
+                    name="area"
+                    type="text"
+                    maxlength="80"
+                    placeholder="Contoh: Shah Alam, Selangor"
+                  >
+                </div>
+
+                <div class="field">
+                  <label for="profile-phone">Nombor telefon / WhatsApp</label>
+                  <input
+                    class="field-input"
+                    id="profile-phone"
+                    name="phone"
+                    type="tel"
+                    maxlength="30"
+                    placeholder="Contoh: 012-3456789"
+                  >
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="profile-bio">Bio ringkas komuniti (pilihan)</label>
+                <textarea
+                  class="field-textarea"
+                  id="profile-bio"
+                  name="bio"
+                  maxlength="300"
+                  placeholder="Contoh: Suka berkongsi buku rujukan dan barangan rumah yang masih elok sekitar hujung minggu."
+                ></textarea>
+                <span class="field-hint">Dipaparkan pada profil awam anda (tanpa mendedahkan e-mel atau nombor telefon).</span>
+              </div>
+
+              <div class="action-row">
+                <button class="btn btn-primary" type="submit" id="profile-save-btn">Simpan Profil</button>
+                <a class="btn btn-secondary" href="/dashboard.html">Urus Iklan Saya</a>
+              </div>
+            </form>
+          </section>
+
+          <section id="profile-items-section" hidden aria-labelledby="profile-items-heading">
+            <div class="section-header">
+              <h2 id="profile-items-heading">Sumbangan Oleh Pengguna Ini</h2>
+            </div>
+            <div id="profile-items-grid"></div>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script type="module" src="/js/profile.js"></script>
+</body>
+</html>

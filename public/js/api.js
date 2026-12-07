@@ -95,6 +95,18 @@ export async function refreshCurrentUser() {
   }
 }
 
+export async function updateProfile({ name, area, phone, bio }) {
+  const token = getStoredToken();
+  const { user } = await apiRequest('/api/auth/profile', {
+    method: 'POST',
+    body: JSON.stringify({ name, area, phone, bio }),
+  });
+  if (token) {
+    saveSession(token, user);
+  }
+  return user;
+}
+
 export async function registerAccount({ name, email, password, area, phone }) {
   const cfg = await getAuthConfig();
 

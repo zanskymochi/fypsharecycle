@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { Router } from 'express';
-import { sanitizeText } from '../config/constants.js';
+import { sanitizeMultiline, sanitizeText } from '../config/constants.js';
 import { signLocalToken } from '../middleware/auth.js';
 
 function isValidEmail(email) {
@@ -15,6 +15,7 @@ function publicUser(user) {
     email: user.email,
     area: user.area || '',
     phone: user.phone || '',
+    bio: user.bio || '',
     createdAt: user.createdAt,
   };
 }
@@ -116,13 +117,26 @@ export function createAuthRouter({ firebaseContext, store, requireAuth }) {
     }
   });
 
-  // Syncs or updates the authenticated user's profile in Firestore (used after Firebase client sign-up).
+  // Syncs or updates the authenticated user's profile in Firestore or local store.
   router.post('/profile', requireAuth, async (req, res, next) => {
     try {
       const existing = await store.findUserById(req.user.uid);
-      const name = sanitizeText(req.body?.name, 80) || existing?.name || req.user.name;
-      const area = sanitizeText(req.body?.area, 80) || existing?.area || '';
-      const phone = sanitizeText(req.body?.phone, 30) || existing?.phone || '';
+      const name =
+        req.body?.name !== undefined
+          ? sanitizeText(req.body.name, 80)
+          : existing?.name || req.user.name;
+      const area =
+        req.body?.area !== undefined
+          ? sanitizeText(req.body.area, 80)
+          : existing?.area || '';
+      const phone =
+        req.body?.phone !== undefined
+          ? sanitizeText(req.body.phone, 30)
+          : existing?.phone || '';
+      const bio =
+        req.body?.bio !== undefined
+          ? sanitizeMultiline(req.body.bio, 300)
+          : existing?.bio || '';
 
       if (name.length < 2) {
         return res.status(400).json({ error: 'Nama penuh mesti sekurang-kurangnya 2 aksara.' });
@@ -134,6 +148,7 @@ export function createAuthRouter({ firebaseContext, store, requireAuth }) {
         name,
         area,
         phone,
+        bio,
         createdAt: existing?.createdAt || new Date().toISOString(),
       });
 
@@ -145,6 +160,28 @@ export function createAuthRouter({ firebaseContext, store, requireAuth }) {
 
   router.get('/me', requireAuth, (req, res) => {
     res.json({ user: req.user });
+  });
+
+  router.get('/users/:id', async (req, res, next) => {
+    try {
+      const user = await store.findUserById(req.params.id);
+      if (!user) {
+        return res.status(404).json({ error: 'Profil pengguna tidak ditemui.' });
+      }
+      const items = await store.listItems({ ownerId: user.uid });
+      return res.json({
+        profile: {
+          uid: user.uid,
+          name: user.name,
+          area: user.area || '',
+          bio: user.bio || '',
+          createdAt: user.createdAt || '',
+        },
+        items,
+      });
+    } catch (err) {
+      return next(err);
+    }
   });
 
   return router;

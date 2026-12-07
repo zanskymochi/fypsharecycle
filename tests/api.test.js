@@ -139,9 +139,17 @@ describe('ShareCycle API (mod tempatan)', () => {
     });
     assert.equal(approveRes.status, 200);
 
-    const itemRes = await fetch(`${baseUrl}/api/items/${createdItemId}`);
+    const itemRes = await fetch(`${baseUrl}/api/items/${createdItemId}`, {
+      headers: { Authorization: `Bearer ${requesterToken}` },
+    });
     const itemBody = await itemRes.json();
     assert.equal(itemBody.item.status, 'Ditempah');
+    assert.equal(itemBody.ownerContact.name, 'Aina Rahman');
+    assert.equal(itemBody.ownerContact.email, 'aina@example.com');
+
+    const guestRes = await fetch(`${baseUrl}/api/items/${createdItemId}`);
+    const guestBody = await guestRes.json();
+    assert.equal(guestBody.ownerContact, null);
   });
 
   it('memadam iklan oleh pemilik asal', async () => {
@@ -169,5 +177,67 @@ describe('ShareCycle API (mod tempatan)', () => {
     assert.equal(contactRes.status, 201);
     const body = await contactRes.json();
     assert.equal(body.record.subject, 'Cadangan kategori baharu');
+  });
+
+  it('mengemas kini profil pengguna dan memaparkan profil awam tanpa mendedahkan e-mel', async () => {
+    const updateRes = await fetch(`${baseUrl}/api/auth/profile`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${ownerToken}`,
+      },
+      body: JSON.stringify({
+        name: 'Aina Rahman',
+        area: 'Subang Jaya, Selangor',
+        phone: '012-9988776',
+        bio: 'Suka berkongsi buku dan barangan rumah terpakai.',
+      }),
+    });
+    assert.equal(updateRes.status, 200);
+    const updatedBody = await updateRes.json();
+    assert.equal(updatedBody.user.area, 'Subang Jaya, Selangor');
+    assert.equal(updatedBody.user.bio, 'Suka berkongsi buku dan barangan rumah terpakai.');
+
+    const pubRes = await fetch(`${baseUrl}/api/auth/users/${encodeURIComponent(updatedBody.user.uid)}`);
+    assert.equal(pubRes.status, 200);
+    const pubBody = await pubRes.json();
+    assert.equal(pubBody.profile.name, 'Aina Rahman');
+    assert.equal(pubBody.profile.email, undefined);
+    assert.equal(pubBody.profile.phone, undefined);
+  });
+
+  it('menghalang pengguna biasa mengakses API admin dan membenarkan admin mengurus data', async () => {
+    const deniedRes = await fetch(`${baseUrl}/api/admin/overview`, {
+      headers: { Authorization: `Bearer ${requesterToken}` },
+    });
+    assert.equal(deniedRes.status, 403);
+
+    process.env.ADMIN_EMAILS = 'admin.test@sharecycle.my';
+    const adminReg = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Pentadbir Utama',
+        email: 'admin.test@sharecycle.my',
+        password: 'password123',
+      }),
+    });
+    assert.equal(adminReg.status, 201);
+    const { token: adminToken } = await adminReg.json();
+
+    const overviewRes = await fetch(`${baseUrl}/api/admin/overview`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(overviewRes.status, 200);
+    const overview = await overviewRes.json();
+    assert.ok(overview.users.length >= 3);
+    assert.equal(overview.messages.length, 1);
+
+    const msgId = overview.messages[0].id;
+    const delMsgRes = await fetch(`${baseUrl}/api/admin/messages/${encodeURIComponent(msgId)}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(delMsgRes.status, 200);
   });
 });

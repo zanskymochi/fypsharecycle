@@ -6,6 +6,15 @@ export function getJwtSecret() {
   return process.env.LOCAL_JWT_SECRET?.trim() || FALLBACK_SECRET;
 }
 
+export function isAdminEmail(email) {
+  if (!email) return false;
+  const list = (process.env.ADMIN_EMAILS || '')
+    .split(',')
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+  return list.includes(email.trim().toLowerCase());
+}
+
 export function signLocalToken(user) {
   return jwt.sign(
     { uid: user.uid, email: user.email, name: user.name },
@@ -24,24 +33,33 @@ export function createAuthMiddleware({ firebaseContext, store }) {
     if (firebaseContext.mode === 'firebase') {
       const decoded = await firebaseContext.auth.verifyIdToken(token);
       const profile = await store.findUserById(decoded.uid);
+      const email = decoded.email || profile?.email || '';
+      const role = profile?.role === 'admin' || isAdminEmail(email) ? 'admin' : 'user';
       return {
         uid: decoded.uid,
-        email: decoded.email || profile?.email || '',
-        name: profile?.name || decoded.name || decoded.email?.split('@')[0] || 'Pengguna',
+        email,
+        name: profile?.name || decoded.name || email.split('@')[0] || 'Pengguna',
         area: profile?.area || '',
         phone: profile?.phone || '',
+        bio: profile?.bio || '',
+        role,
+        createdAt: profile?.createdAt || '',
       };
     }
 
     const payload = jwt.verify(token, getJwtSecret());
     const profile = await store.findUserById(payload.uid);
     if (!profile) return null;
+    const role = profile.role === 'admin' || isAdminEmail(profile.email) ? 'admin' : 'user';
     return {
       uid: profile.uid,
       email: profile.email,
       name: profile.name,
       area: profile.area || '',
       phone: profile.phone || '',
+      bio: profile.bio || '',
+      role,
+      createdAt: profile.createdAt || '',
     };
   }
 
@@ -71,5 +89,14 @@ export function createAuthMiddleware({ firebaseContext, store }) {
     return next();
   }
 
-  return { requireAuth, optionalAuth };
+  function requireAdmin(req, res, next) {
+    if (!req.user || req.user.role !== 'admin') {
+      return res.status(403).json({
+        error: 'Akses ditolak. Halaman ini khusus untuk pentadbir (Admin) sahaja.',
+      });
+    }
+    return next();
+  }
+
+  return { requireAuth, optionalAuth, requireAdmin };
 }

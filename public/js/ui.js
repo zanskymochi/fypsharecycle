@@ -95,6 +95,107 @@ export async function initShell(activePage) {
   const footerSlot = document.getElementById('site-footer');
 
   const user = (await refreshCurrentUser()) || getStoredUser();
+  const isAdminView = activePage === 'admin';
+  const isAdminUser = user?.role === 'admin';
+
+  if (isAdminView) {
+    if (headerSlot) {
+      headerSlot.className = 'site-header';
+      headerSlot.innerHTML = `
+        <div class="container header-inner">
+          <a class="brand-lockup" href="/admin.html">
+            <span class="brand-badge" aria-hidden="true">S</span>
+            <span class="brand-text">
+              <span class="brand-name">ShareCycle</span>
+              <span class="brand-sub">PANEL PENTADBIR</span>
+            </span>
+          </a>
+          <nav class="desktop-nav" aria-label="Navigasi pentadbir">
+            <a class="nav-link" href="/admin.html" aria-current="page" id="admin-top-overview-link">Panel Admin</a>
+            <button type="button" class="nav-link" id="open-site-preview-btn">Laman Utama</button>
+          </nav>
+          <div class="header-actions">
+            ${
+              user
+                ? `<a class="user-chip-link" href="/profile.html" aria-label="Buka profil ${escapeHtml(user.name)}">
+                     <span class="user-avatar-sm" aria-hidden="true">${escapeHtml((user.name || 'A').trim().charAt(0).toUpperCase())}</span>
+                     <span>${escapeHtml(user.name)}</span>
+                   </a>`
+                : `<a class="btn btn-primary" href="/auth.html?next=%2Fadmin.html">Log Masuk</a>`
+            }
+          </div>
+          <button
+            type="button"
+            class="menu-toggle"
+            id="mobile-menu-toggle"
+            aria-expanded="false"
+            aria-controls="mobile-drawer"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+            <span>Menu</span>
+          </button>
+        </div>
+        <div class="mobile-drawer" id="mobile-drawer" hidden>
+          <nav aria-label="Navigasi pentadbir mudah alih">
+            <ul class="mobile-nav-list">
+              <li><a class="nav-link" href="/admin.html" aria-current="page">Panel Admin (Overview)</a></li>
+              <li><button type="button" class="nav-link" data-open-site-preview>Laman Utama (Pop-up)</button></li>
+              ${
+                user
+                  ? `<li><a class="nav-link" href="/profile.html">Profil (${escapeHtml(user.name)})</a></li>
+                     <li><button type="button" class="btn btn-secondary" data-logout-btn>Log Keluar</button></li>`
+                  : `<li><a class="btn btn-primary" href="/auth.html?next=%2Fadmin.html">Log Masuk</a></li>`
+              }
+            </ul>
+          </nav>
+        </div>
+      `;
+
+      const menuBtn = headerSlot.querySelector('#mobile-menu-toggle');
+      const drawer = headerSlot.querySelector('#mobile-drawer');
+      const closeDrawer = (restoreFocus = false) => {
+        drawer.hidden = true;
+        menuBtn.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) menuBtn.focus();
+      };
+      menuBtn.addEventListener('click', () => {
+        const isOpen = !drawer.hidden;
+        drawer.hidden = isOpen;
+        menuBtn.setAttribute('aria-expanded', String(!isOpen));
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !drawer.hidden) closeDrawer(true);
+      });
+      headerSlot.querySelectorAll('[data-logout-btn]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          await logoutAccount();
+          window.location.href = '/index.html';
+        });
+      });
+    }
+
+    if (footerSlot) {
+      footerSlot.className = 'site-footer';
+      footerSlot.innerHTML = `
+        <div class="container footer-inner">
+          <div class="footer-brand">
+            <strong>ShareCycle</strong> · Panel Pentadbir Sistem.
+          </div>
+          <div class="footer-links">
+            <a href="/admin.html">Panel Admin</a>
+            <a href="/profile.html">Profil</a>
+          </div>
+        </div>
+      `;
+    }
+
+    initMotion(headerSlot);
+    return user;
+  }
 
   const navItems = [
     { id: 'catalog', href: '/index.html', label: 'Laman Utama' },
@@ -103,8 +204,11 @@ export async function initShell(activePage) {
     { id: 'contact', href: '/hubungi.html', label: 'Hubungi' },
   ];
 
-  if (user) {
+  if (user && !isAdminUser) {
     navItems.push({ id: 'dashboard', href: '/dashboard.html', label: 'Iklan Saya' });
+  }
+  if (isAdminUser) {
+    navItems.push({ id: 'admin', href: '/admin.html', label: 'Panel Admin' });
   }
 
   const renderLinks = () =>
@@ -134,9 +238,11 @@ export async function initShell(activePage) {
         <div class="header-actions">
           ${
             user
-              ? `<span class="user-chip">${escapeHtml(user.name)}</span>
-                 <a class="btn btn-primary" href="/post.html">Mula Menderma</a>
-                 <button type="button" class="btn btn-secondary" data-logout-btn>Log Keluar</button>`
+              ? `${isAdminUser ? '<a class="btn btn-primary" href="/admin.html">Panel Admin</a>' : '<a class="btn btn-primary" href="/post.html">Mula Menderma</a>'}
+                 <a class="user-chip-link" href="/profile.html" aria-label="Buka profil ${escapeHtml(user.name)}">
+                   <span class="user-avatar-sm" aria-hidden="true">${escapeHtml((user.name || 'P').trim().charAt(0).toUpperCase())}</span>
+                   <span>${escapeHtml(user.name)}</span>
+                 </a>`
               : `<a class="btn btn-primary" href="/auth.html">Log Masuk</a>`
           }
         </div>
@@ -168,8 +274,8 @@ export async function initShell(activePage) {
               .join('')}
             ${
               user
-                ? `<li><span class="user-chip">Log masuk sebagai ${escapeHtml(user.name)}</span></li>
-                   <li><a class="btn btn-primary" href="/post.html">Mula Menderma</a></li>
+                ? `<li><a class="nav-link" href="/profile.html"${activePage === 'profile' ? ' aria-current="page"' : ''}>Profil (${escapeHtml(user.name)})</a></li>
+                   ${isAdminUser ? '<li><a class="btn btn-primary" href="/admin.html">Panel Admin</a></li>' : '<li><a class="btn btn-primary" href="/post.html">Mula Menderma</a></li>'}
                    <li><button type="button" class="btn btn-secondary" data-logout-btn>Log Keluar</button></li>`
                 : `<li><a class="btn btn-primary" href="/auth.html">Log Masuk / Daftar</a></li>
                    <li><a class="btn btn-secondary" href="/post.html">Mula Menderma</a></li>`
@@ -240,6 +346,7 @@ const REVEAL_SELECTOR = [
   '.faq-item',
   '.contact-info-card',
   '.form-card',
+  '.profile-summary-card',
   '.detail-panel',
   '.dashboard-row',
   '.state-panel',

@@ -23,8 +23,14 @@ const closeLightboxBtn = document.getElementById('close-lightbox-modal');
 const lightboxImg = document.getElementById('lightbox-image');
 const lightboxTitle = document.getElementById('lightbox-title');
 
+const donorContactBackdrop = document.getElementById('donor-contact-modal');
+const closeDonorContactBtn = document.getElementById('close-donor-contact-modal');
+const donorContactBody = document.getElementById('donor-contact-body');
+
 let currentUser = null;
 let currentItem = null;
+let userItemRequest = null;
+let currentOwnerContact = null;
 
 const requestModal = bindModal({
   backdrop: requestModalBackdrop,
@@ -44,6 +50,19 @@ const lightboxModal = bindModal({
   backdrop: lightboxModalBackdrop,
   closeBtn: closeLightboxBtn,
 });
+
+const donorContactModal = bindModal({
+  backdrop: donorContactBackdrop,
+  closeBtn: closeDonorContactBtn,
+});
+
+function formatWhatsAppUrl(phone) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('0')) return `https://wa.me/6${digits}`;
+  if (digits.startsWith('60')) return `https://wa.me/${digits}`;
+  return `https://wa.me/${digits}`;
+}
 
 cancelRequestBtn.addEventListener('click', () => requestModal.close());
 cancelDeleteBtn.addEventListener('click', () => deleteModal.close());
@@ -106,10 +125,35 @@ function renderItem(item) {
         </div>
       </div>
     `;
+  } else if (userItemRequest?.status === 'Diterima') {
+    actionBlock = `
+      <div class="alert alert-success" role="status">
+        Permohonan anda untuk barang ini telah diluluskan. Sila hubungi penyumbang untuk urusan pengambilan.
+      </div>
+      ${
+        currentOwnerContact
+          ? `<div class="action-row">
+               <button type="button" class="btn btn-primary" id="open-donor-contact-btn">Lihat No. Telefon Penyumbang</button>
+             </div>`
+          : ''
+      }
+    `;
   } else if (item.status === 'Sudah Diambil') {
     actionBlock = `
       <div class="alert alert-success" role="status">
         Barang ini telah pun diambil oleh penerima dalam komuniti.
+      </div>
+    `;
+  } else if (item.status === 'Ditempah') {
+    actionBlock = `
+      <div class="alert alert-success" role="status">
+        Barang ini telah ditempah dan sedang dalam urusan pengambilan.
+      </div>
+    `;
+  } else if (userItemRequest?.status === 'Menunggu') {
+    actionBlock = `
+      <div class="alert alert-success" role="status">
+        Permohonan anda telah dihantar dan sedang menunggu kelulusan penyumbang. <a href="/dashboard.html">Semak di Iklan Saya</a>.
       </div>
     `;
   } else if (!currentUser) {
@@ -151,7 +195,7 @@ function renderItem(item) {
           </div>
           <div>
             <dt>Disumbangkan oleh</dt>
-            <dd>${escapeHtml(item.ownerName)}</dd>
+            <dd><a href="/profile.html?uid=${encodeURIComponent(item.ownerId)}">${escapeHtml(item.ownerName)}</a></dd>
           </div>
           <div>
             <dt>Tarikh disiarkan</dt>
@@ -221,6 +265,44 @@ function renderItem(item) {
       lightboxModal.open(event.currentTarget);
     });
   }
+
+  const openDonorContactBtn = document.getElementById('open-donor-contact-btn');
+  if (openDonorContactBtn && currentOwnerContact) {
+    openDonorContactBtn.addEventListener('click', (event) => {
+      const waUrl = formatWhatsAppUrl(currentOwnerContact.phone);
+      donorContactBody.innerHTML = `
+        <div class="form-stack">
+          <p class="field-hint">Maklumat ini hanya dipaparkan kepada anda kerana permohonan anda telah diluluskan oleh penyumbang.</p>
+          <dl class="detail-specs" style="padding-block: 0.75rem;">
+            <div>
+              <dt>Nama penyumbang</dt>
+              <dd>${escapeHtml(currentOwnerContact.name)}</dd>
+            </div>
+            <div>
+              <dt>Nombor telefon / WhatsApp</dt>
+              <dd>${escapeHtml(currentOwnerContact.phone || 'Belum diisi oleh penyumbang')}</dd>
+            </div>
+            <div>
+              <dt>E-mel penyumbang</dt>
+              <dd>${escapeHtml(currentOwnerContact.email || 'Tiada')}</dd>
+            </div>
+            <div>
+              <dt>Kawasan pengambilan</dt>
+              <dd>${escapeHtml(item.area)}</dd>
+            </div>
+          </dl>
+          ${
+            waUrl
+              ? `<div class="action-row">
+                   <a class="btn btn-primary" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">Hubungi di WhatsApp</a>
+                 </div>`
+              : ''
+          }
+        </div>
+      `;
+      donorContactModal.open(event.currentTarget);
+    });
+  }
 }
 
 requestForm.addEventListener('submit', async (event) => {
@@ -249,12 +331,14 @@ requestForm.addEventListener('submit', async (event) => {
   submitRequestBtn.textContent = 'Menghantar...';
 
   try {
-    await apiRequest(`/api/items/${encodeURIComponent(currentItem.id)}/requests`, {
+    const res = await apiRequest(`/api/items/${encodeURIComponent(currentItem.id)}/requests`, {
       method: 'POST',
       body: JSON.stringify({ contactInfo, message }),
     });
+    userItemRequest = res.request;
     requestForm.reset();
     requestModal.close();
+    renderItem(currentItem);
     showToast('Permohonan anda telah dihantar kepada penyumbang.');
   } catch (err) {
     requestErrorBox.textContent = err.message || 'Gagal menghantar permohonan.';
@@ -293,7 +377,14 @@ async function init() {
 
   renderLoading();
   try {
-    const { item } = await apiRequest(`/api/items/${encodeURIComponent(id)}`);
+    const [{ item, ownerContact }, outgoingRes] = await Promise.all([
+      apiRequest(`/api/items/${encodeURIComponent(id)}`),
+      currentUser ? apiRequest('/api/requests/outgoing').catch(() => ({ requests: [] })) : Promise.resolve({ requests: [] }),
+    ]);
+    currentOwnerContact = ownerContact || null;
+    userItemRequest = (outgoingRes.requests || []).find(
+      (req) => req.itemId === item.id && req.status !== 'Ditolak'
+    ) || null;
     renderItem(item);
   } catch (err) {
     renderError('Iklan tidak ditemui', err.message || 'Iklan mungkin telah dipadam oleh pemiliknya.');

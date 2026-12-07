@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin | ShareCycle</title>
+  <meta name="description" content="Panel pentadbir ShareCycle untuk memantau overview, pengurusan iklan, kelulusan permohonan, mesej hubungi, dan maklumat pengguna.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/motion.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Langkau ke kandungan utama</a>
+
+  <header id="site-header"></header>
+
+  <main id="main-content">
+    <div class="container">
+      <div class="page-head">
+        <h1>Panel Pentadbir ShareCycle</h1>
+        <p>Pantau ringkasan sistem, urus iklan komuniti, luluskan permohonan, baca mesej hubungan, dan semak maklumat pengguna.</p>
+      </div>
+
+      <div id="admin-gate"></div>
+
+      <section class="admin-shell" id="admin-workspace" hidden aria-label="Ruang kerja pentadbir">
+        <aside class="admin-sidebar" aria-label="Menu pengurusan admin">
+          <div class="admin-sidebar-label">Pentadbiran</div>
+          <div class="admin-nav-list" role="tablist" aria-label="Bahagian kawalan admin">
+            <button
+              class="admin-nav-btn"
+              type="button"
+              role="tab"
+              id="admin-tab-overview"
+              aria-selected="true"
+              aria-controls="admin-panel-overview"
+            >
+              <span>Overview</span>
+            </button>
+            <button
+              class="admin-nav-btn"
+              type="button"
+              role="tab"
+              id="admin-tab-items"
+              aria-selected="false"
+              aria-controls="admin-panel-items"
+            >
+              <span>Pengurusan Iklan</span>
+              <span class="admin-nav-count" id="nav-count-items">0</span>
+            </button>
+            <button
+              class="admin-nav-btn"
+              type="button"
+              role="tab"
+              id="admin-tab-requests"
+              aria-selected="false"
+              aria-controls="admin-panel-requests"
+            >
+              <span>Pengurusan Permohonan</span>
+              <span class="admin-nav-count" id="nav-count-requests">0</span>
+            </button>
+            <button
+              class="admin-nav-btn"
+              type="button"
+              role="tab"
+              id="admin-tab-messages"
+              aria-selected="false"
+              aria-controls="admin-panel-messages"
+            >
+              <span>Mesej Hubungi</span>
+              <span class="admin-nav-count" id="nav-count-messages">0</span>
+            </button>
+            <button
+              class="admin-nav-btn"
+              type="button"
+              role="tab"
+              id="admin-tab-users"
+              aria-selected="false"
+              aria-controls="admin-panel-users"
+            >
+              <span>Maklumat Pengguna</span>
+              <span class="admin-nav-count" id="nav-count-users">0</span>
+            </button>
+          </div>
+        </aside>
+
+        <div class="admin-content">
+          <div class="tab-panel" id="admin-panel-overview" role="tabpanel" aria-labelledby="admin-tab-overview">
+            <div class="admin-section-head">
+              <h2>Overview</h2>
+            </div>
+            <div class="admin-counts-grid" id="admin-counts"></div>
+            <div class="admin-overview-grid" id="admin-overview-cards"></div>
+          </div>
+
+          <div class="tab-panel" id="admin-panel-items" role="tabpanel" aria-labelledby="admin-tab-items" hidden>
+            <div class="admin-section-head">
+              <h2>Pengurusan Iklan</h2>
+            </div>
+            <div class="admin-toolbar">
+              <label class="sr-only" for="admin-filter-items">Tapis iklan</label>
+              <input class="field-input" id="admin-filter-items" type="search" placeholder="Cari nama barang, kategori, kawasan, atau penderma...">
+            </div>
+            <div id="admin-list-items"></div>
+          </div>
+
+          <div class="tab-panel" id="admin-panel-requests" role="tabpanel" aria-labelledby="admin-tab-requests" hidden>
+            <div class="admin-section-head">
+              <h2>Pengurusan Permohonan</h2>
+            </div>
+            <div class="admin-toolbar">
+              <label class="sr-only" for="admin-filter-requests">Tapis permohonan</label>
+              <input class="field-input" id="admin-filter-requests" type="search" placeholder="Cari barang, pemohon, penderma, atau status...">
+            </div>
+            <div id="admin-list-requests"></div>
+          </div>
+
+          <div class="tab-panel" id="admin-panel-messages" role="tabpanel" aria-labelledby="admin-tab-messages" hidden>
+            <div class="admin-section-head">
+              <h2>Mesej Hubungi</h2>
+            </div>
+            <div class="admin-toolbar">
+              <label class="sr-only" for="admin-filter-messages">Tapis mesej</label>
+              <input class="field-input" id="admin-filter-messages" type="search" placeholder="Cari nama pengirim, e-mel, atau subjek...">
+            </div>
+            <div id="admin-list-messages"></div>
+          </div>
+
+          <div class="tab-panel" id="admin-panel-users" role="tabpanel" aria-labelledby="admin-tab-users" hidden>
+            <div class="admin-section-head">
+              <h2>Maklumat Pengguna</h2>
+            </div>
+            <div class="admin-toolbar">
+              <label class="sr-only" for="admin-filter-users">Tapis pengguna</label>
+              <input class="field-input" id="admin-filter-users" type="search" placeholder="Cari nama, e-mel, kawasan, atau peranan...">
+            </div>
+            <div id="admin-list-users"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="admin-delete-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-delete-title">
+      <div class="modal-header">
+        <h2 id="admin-delete-title">Sahkan Pemadaman</h2>
+        <button type="button" class="modal-close" id="close-admin-delete" aria-label="Tutup dialog pengesahan">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <p id="admin-delete-copy">Rekod ini akan dipadamkan secara kekal daripada pangkalan data.</p>
+      <div class="action-row" style="margin-top: 1.25rem;">
+        <button class="btn btn-danger" type="button" id="confirm-admin-delete">Ya, Padam</button>
+        <button class="btn btn-secondary" type="button" id="cancel-admin-delete">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="site-preview-modal" hidden>
+    <div class="modal-dialog site-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="site-preview-title">
+      <div class="site-preview-bar">
+        <h2 id="site-preview-title" style="font-size: 1.05rem;">Laman Utama ShareCycle</h2>
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="return-admin-btn">Panel Admin (Overview)</button>
+          <a class="btn btn-secondary" href="/index.html" target="_blank" rel="noopener noreferrer">Buka Tab Baharu</a>
+          <button type="button" class="modal-close" id="close-site-preview" aria-label="Tutup paparan laman utama">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+      </div>
+      <iframe
+        class="site-preview-frame"
+        id="site-preview-frame"
+        title="Paparan Laman Utama ShareCycle"
+        width="1200"
+        height="720"
+      ></iframe>
+    </div>
+  </div>
+
+  <footer id="site-footer"></footer>
+
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

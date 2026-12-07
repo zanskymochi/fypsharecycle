@@ -165,7 +165,9 @@ function renderItems(items) {
               <span>${escapeHtml(formatDateMalay(item.createdAt))}</span>
             </div>
             <div class="item-footer-action">
-              <a class="btn btn-secondary" href="/item.html?id=${encodeURIComponent(item.id)}">Mohon Barangan Ini (RM 0)</a>
+              <a class="btn btn-secondary" href="/item.html?id=${encodeURIComponent(item.id)}">${
+                item.status === 'Tersedia' ? 'Mohon Barangan Ini (RM 0)' : 'Lihat Butiran'
+              }</a>
             </div>
           </div>
         </article>

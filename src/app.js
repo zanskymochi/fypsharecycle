@@ -4,6 +4,7 @@ import express from 'express';
 import { initFirebaseContext } from './config/firebase.js';
 import { createStore } from './repositories/store.js';
 import { createAuthMiddleware } from './middleware/auth.js';
+import { createAdminRouter } from './routes/admin.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createContactRouter } from './routes/contact.js';
 import { createItemsRouter } from './routes/items.js';
@@ -20,7 +21,7 @@ export function createApp(options = {}) {
 
   const firebaseContext = initFirebaseContext(storageMode);
   const store = createStore({ firebaseContext, dataDir, uploadsDir });
-  const { requireAuth } = createAuthMiddleware({ firebaseContext, store });
+  const { requireAuth, optionalAuth, requireAdmin } = createAuthMiddleware({ firebaseContext, store });
 
   const app = express();
   app.disable('x-powered-by');
@@ -40,9 +41,10 @@ export function createApp(options = {}) {
   });
 
   app.use('/api/auth', createAuthRouter({ firebaseContext, store, requireAuth }));
-  app.use('/api/items', createItemsRouter({ store, requireAuth }));
+  app.use('/api/items', createItemsRouter({ store, requireAuth, optionalAuth }));
   app.use('/api', createRequestsRouter({ store, requireAuth }));
   app.use('/api', createContactRouter({ store }));
+  app.use('/api/admin', createAdminRouter({ store, requireAuth, requireAdmin }));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Laluan API tidak ditemui.' });

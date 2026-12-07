@@ -36,7 +36,7 @@ function validateItemPayload(body) {
   };
 }
 
-export function createItemsRouter({ store, requireAuth }) {
+export function createItemsRouter({ store, requireAuth, optionalAuth }) {
   const router = Router();
 
   router.get('/meta', (_req, res) => {
@@ -64,13 +64,30 @@ export function createItemsRouter({ store, requireAuth }) {
     }
   });
 
-  router.get('/:id', async (req, res, next) => {
+  router.get('/:id', optionalAuth, async (req, res, next) => {
     try {
       const item = await store.getItemById(req.params.id);
       if (!item) {
         return res.status(404).json({ error: 'Iklan barangan ini tidak ditemui.' });
       }
-      return res.json({ item });
+
+      let ownerContact = null;
+      if (req.user) {
+        const activeReq = await store.findActiveRequest(item.id, req.user.uid);
+        if (activeReq && activeReq.status === 'Diterima') {
+          const donor = await store.findUserById(item.ownerId);
+          if (donor) {
+            ownerContact = {
+              name: donor.name,
+              phone: donor.phone || '',
+              email: donor.email || '',
+              area: donor.area || item.area || '',
+            };
+          }
+        }
+      }
+
+      return res.json({ item, ownerContact });
     } catch (err) {
       return next(err);
     }

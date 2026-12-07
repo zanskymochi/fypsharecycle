@@ -258,9 +258,16 @@ function renderOutgoing(requests) {
                   <a href="/item.html?id=${encodeURIComponent(req.itemId)}">${escapeHtml(req.itemTitle)}</a>
                 </h3>
                 <p class="field-hint">Disumbangkan oleh ${escapeHtml(req.ownerName)}. Nota anda: ${escapeHtml(req.message)}</p>
+                ${
+                  req.status === 'Diterima'
+                    ? `<p class="field-hint"><strong>Hubungi Penyumbang:</strong> ${escapeHtml(req.ownerPhone || req.ownerEmail || 'Sila semak butiran barang')}</p>`
+                    : ''
+                }
               </div>
               <div class="dashboard-row-actions">
-                <a class="btn btn-secondary" href="/item.html?id=${encodeURIComponent(req.itemId)}">Lihat Barang</a>
+                <a class="btn btn-secondary" href="/item.html?id=${encodeURIComponent(req.itemId)}">${
+                  req.status === 'Diterima' ? 'Lihat Hubungan' : 'Lihat Barang'
+                }</a>
               </div>
             </article>
           `

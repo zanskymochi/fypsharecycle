@@ -52,11 +52,14 @@ tabs.forEach((tab, index) => {
   });
 });
 
-function nextDestination() {
+function nextDestination(user) {
   const raw = new URLSearchParams(window.location.search).get('next') || '';
   // Allow only same-origin relative paths to prevent open redirects.
   if (raw.startsWith('/') && !raw.startsWith('//')) {
     return raw;
+  }
+  if (user?.role === 'admin') {
+    return '/admin.html';
   }
   return '/dashboard.html';
 }
@@ -77,8 +80,8 @@ loginForm.addEventListener('submit', async (event) => {
   loginBtn.textContent = 'Sedang log masuk...';
 
   try {
-    await loginAccount({ email, password });
-    window.location.href = nextDestination();
+    const user = await loginAccount({ email, password });
+    window.location.href = nextDestination(user);
   } catch (err) {
     showError(err.message || 'Log masuk gagal. Sila semak e-mel dan kata laluan anda.');
     loginBtn.disabled = false;
@@ -116,8 +119,8 @@ registerForm.addEventListener('submit', async (event) => {
   registerBtn.textContent = 'Mendaftar akaun...';
 
   try {
-    await registerAccount({ name, email, password, area, phone });
-    window.location.href = nextDestination();
+    const user = await registerAccount({ name, email, password, area, phone });
+    window.location.href = nextDestination(user);
   } catch (err) {
     showError(err.message || 'Pendaftaran gagal. Sila cuba lagi.');
     registerBtn.disabled = false;
@@ -128,7 +131,7 @@ registerForm.addEventListener('submit', async (event) => {
 async function init() {
   const user = await initShell('');
   if (user) {
-    window.location.href = nextDestination();
+    window.location.href = nextDestination(user);
   }
 }
 
