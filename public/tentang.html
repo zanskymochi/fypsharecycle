@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tentang Kami | ShareCycle</title>
-  <meta name="description" content="Ketahui misi ShareCycle, cara platform derma barangan komuniti berfungsi, dan soalan lazim pengguna.">
+  <meta name="description" content="Ketahui misi ShareCycle, cara platform derma barangan komuniti berfungsi, soalan lazim, serta maklumat hubungan kami.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -68,7 +68,7 @@
         <div class="faq-list">
           <details class="faq-item">
             <summary>Adakah penggunaan ShareCycle percuma?</summary>
-            <div class="faq-answer">Ya, 100% percuma. Semua barangan yang disenaraikan ditawarkan pada nilai RM 0 untuk amalan kitar semula dan perkongsian komuniti.</div>
+            <div class="faq-answer">Ya, 100% percuma. Semua barangan yang disenaraikan ditawarkan secara percuma untuk amalan kitar semula dan perkongsian komuniti.</div>
           </details>
           <details class="faq-item">
             <summary>Barangan apa yang boleh didermakan?</summary>
@@ -89,10 +89,72 @@
         </div>
       </div>
     </section>
+
+    <section class="features-section" id="hubungi" aria-labelledby="hubungi-heading">
+      <div class="container">
+        <div class="section-heading-block">
+          <h2 id="hubungi-heading">Hubungi Kami</h2>
+          <p>Ada sebarang soalan, cadangan, atau ingin mengetahui lebih lanjut tentang ShareCycle? Hubungi pasukan kami atau hantarkan mesej terus di bawah.</p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-info-stack">
+            <article class="contact-info-card">
+              <h3>Tentang Website ShareCycle</h3>
+              <p>Platform komuniti percuma untuk menderma dan berkongsi barangan terpakai yang masih elok di Malaysia, bagi mengurangkan pembaziran serta membantu golongan yang memerlukan.</p>
+            </article>
+            <article class="contact-info-card">
+              <h3>Alamat &amp; Lokasi Pejabat</h3>
+              <p>ShareCycle Community Centre,<br>No. 18, Jalan Komuniti Hijau,<br>50470 Kuala Lumpur, Malaysia.</p>
+            </article>
+            <article class="contact-info-card">
+              <h3>E-mel &amp; Bantuan</h3>
+              <p>sokongan@sharecycle.my<br>+60 3-1234 5678</p>
+            </article>
+            <article class="contact-info-card">
+              <h3>Waktu Operasi</h3>
+              <p>Isnin hingga Jumaat: 9:00 AM - 5:00 PM<br>Sabtu &amp; Ahad: Tutup</p>
+            </article>
+          </div>
+
+          <section class="form-card" aria-labelledby="contact-form-title">
+            <h3 id="contact-form-title" style="margin-bottom: 1rem; font-size: 1.25rem;">Hantar Mesej</h3>
+            <form class="form-stack" id="contact-form" novalidate>
+              <div class="alert alert-error" id="contact-error" role="alert" hidden></div>
+              <div class="alert alert-success" id="contact-success" role="status" hidden></div>
+
+              <div class="field">
+                <label for="contact-name">Nama penuh</label>
+                <input class="field-input" id="contact-name" name="name" type="text" required placeholder="Nama anda">
+              </div>
+
+              <div class="field">
+                <label for="contact-email">E-mel</label>
+                <input class="field-input" id="contact-email" name="email" type="email" required placeholder="nama@contoh.com">
+              </div>
+
+              <div class="field">
+                <label for="contact-subject">Subjek</label>
+                <input class="field-input" id="contact-subject" name="subject" type="text" required placeholder="Contoh: Pertanyaan / Cadangan">
+              </div>
+
+              <div class="field">
+                <label for="contact-message">Mesej anda</label>
+                <textarea class="field-textarea" id="contact-message" name="message" required placeholder="Tulis mesej atau pertanyaan anda di sini..."></textarea>
+              </div>
+
+              <div class="action-row">
+                <button class="btn btn-primary" type="submit" id="contact-submit-btn">Hantar Mesej</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer id="site-footer"></footer>
 
-  <script type="module" src="/js/static-page.js"></script>
+  <script type="module" src="/js/hubungi.js"></script>
 </body>
 </html>

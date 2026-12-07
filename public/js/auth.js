@@ -129,6 +129,9 @@ registerForm.addEventListener('submit', async (event) => {
 });
 
 async function init() {
+  if (new URLSearchParams(window.location.search).get('mode') === 'register') {
+    selectTab(tabRegister);
+  }
   const user = await initShell('');
   if (user) {
     window.location.href = nextDestination(user);

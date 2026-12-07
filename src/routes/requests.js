@@ -62,7 +62,10 @@ export function createRequestsRouter({ store, requireAuth }) {
   router.get('/requests/incoming', requireAuth, async (req, res, next) => {
     try {
       const requests = await store.listIncomingRequests(req.user.uid);
-      return res.json({ requests });
+      const sanitized = requests.map((r) =>
+        r.status === 'Diterima' ? r : { ...r, contactInfo: '' }
+      );
+      return res.json({ requests: sanitized });
     } catch (err) {
       return next(err);
     }
@@ -109,7 +112,8 @@ export function createRequestsRouter({ store, requireAuth }) {
         await store.updateItem(existing.itemId, { status: 'Ditempah' });
       }
 
-      return res.json({ request: updated });
+      const responseRequest = updated.status === 'Diterima' ? updated : { ...updated, contactInfo: '' };
+      return res.json({ request: responseRequest });
     } catch (err) {
       return next(err);
     }

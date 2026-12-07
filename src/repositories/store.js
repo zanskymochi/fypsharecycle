@@ -107,8 +107,8 @@ export class LocalJsonStore {
     const item = {
       id: crypto.randomUUID(),
       ...itemData,
-      createdAt: now,
-      updatedAt: now,
+      createdAt: itemData.createdAt || now,
+      updatedAt: itemData.updatedAt || now,
     };
     db.items.push(item);
     this._writeDb(db);
@@ -344,8 +344,8 @@ export class FirebaseStore {
     const item = {
       id: ref.id,
       ...itemData,
-      createdAt: now,
-      updatedAt: now,
+      createdAt: itemData.createdAt || now,
+      updatedAt: itemData.updatedAt || now,
     };
     await ref.set(item);
     return item;

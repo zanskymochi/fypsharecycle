@@ -10,7 +10,10 @@ const errorBox = document.getElementById('contact-error');
 const successBox = document.getElementById('contact-success');
 const submitBtn = document.getElementById('contact-submit-btn');
 
-form.addEventListener('submit', async (event) => {
+const activePage = document.body.dataset.page || 'about';
+
+if (form) {
+  form.addEventListener('submit', async (event) => {
   event.preventDefault();
   errorBox.hidden = true;
   successBox.hidden = true;
@@ -65,6 +68,7 @@ form.addEventListener('submit', async (event) => {
     submitBtn.disabled = false;
     submitBtn.textContent = 'Hantar Mesej';
   }
-});
+  });
+}
 
-initShell('contact');
+initShell(activePage);

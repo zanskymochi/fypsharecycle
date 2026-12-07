@@ -37,137 +37,295 @@ const DEMO_USERS = [
     area: 'Gombak, Selangor',
     phone: '017-6044404',
   },
+  {
+    uid: 'demo-user-5',
+    name: 'Puan Aisyah',
+    email: 'aisyah.demo@sharecycle.my',
+    area: 'Gelugor, Pulau Pinang',
+    phone: '011-2890412',
+  },
+  {
+    uid: 'demo-user-6',
+    name: 'Saudara Daniel',
+    email: 'daniel.demo@sharecycle.my',
+    area: 'Skudai, Johor',
+    phone: '016-7723910',
+  },
 ];
 
-const DEMO_ITEMS = [
+// Liputan semua 14 negeri & wilayah di Malaysia dengan bandar/kawasan spesifik
+const MALAYSIA_AREAS = [
+  'Puchong, Selangor',
+  'Shah Alam, Selangor',
+  'Bangi, Selangor',
+  'Petaling Jaya, Selangor',
+  'Subang Jaya, Selangor',
+  'Kajang, Selangor',
+  'Cheras, Kuala Lumpur',
+  'Setapak, Kuala Lumpur',
+  'Bangsar, Kuala Lumpur',
+  'Presint 8, Putrajaya',
+  'Presint 11, Putrajaya',
+  'Skudai, Johor',
+  'Johor Bahru, Johor',
+  'Batu Pahat, Johor',
+  'Muar, Johor',
+  'Gelugor, Pulau Pinang',
+  'Bayan Lepas, Pulau Pinang',
+  'Georgetown, Penang',
+  'Bukit Mertajam, Pulau Pinang',
+  'Ipoh, Perak',
+  'Taiping, Perak',
+  'Seri Iskandar, Perak',
+  'Alor Setar, Kedah',
+  'Sungai Petani, Kedah',
+  'Kulim, Kedah',
+  'Kangar, Perlis',
+  'Arau, Perlis',
+  'Kota Bharu, Kelantan',
+  'Kubang Kerian, Kelantan',
+  'Pasir Mas, Kelantan',
+  'Kuala Terengganu, Terengganu',
+  'Kemaman, Terengganu',
+  'Dungun, Terengganu',
+  'Kuantan, Pahang',
+  'Temerloh, Pahang',
+  'Bentong, Pahang',
+  'Seremban, Negeri Sembilan',
+  'Nilai, Negeri Sembilan',
+  'Port Dickson, Negeri Sembilan',
+  'Ayer Keroh, Melaka',
+  'Bandar Hilir, Melaka',
+  'Alor Gajah, Melaka',
+  'Kota Kinabalu, Sabah',
+  'Sandakan, Sabah',
+  'Tawau, Sabah',
+  'Kuching, Sarawak',
+  'Miri, Sarawak',
+  'Sibu, Sarawak',
+];
+
+const CATEGORY_CATALOG = [
+  // 16 Perabot
   {
-    title: 'Meja Belajar Kayu 120cm',
-    description: 'Meja belajar kayu dengan dua laci sisi, masih kukuh dan stabil untuk kegunaan pelajar atau kerja dari rumah.',
     category: 'Perabot',
-    condition: 'Baik',
-    area: 'Shah Alam, Selangor',
-    pickupNotes: 'Ambil sendiri pada hujung minggu, muat dalam kereta hatchback apabila tempat duduk belakang dilipat.',
     imageUrl: '/images/demo/meja-belajar.jpg',
-    status: 'Tersedia',
-    ownerId: 'demo-user-1',
-    ownerName: 'Puan Rosnah',
+    altImageUrl: '/images/demo/sofa-2-tempat-duduk.jpg',
+    thirdImageUrl: '/images/demo/kerusi-pejabat.jpg',
+    titles: [
+      'Meja Belajar Kayu 120cm',
+      'Sofa Ruang Tamu 2 Tempat Duduk',
+      'Kerusi Pejabat Ergonomik Hitam',
+      'Rak Buku Kayu 4 Tingkat',
+      'Meja Kopi Ruang Tamu Minimalis',
+      'Almari Pakaian 2 Pintu Terpakai',
+      'Kerusi Makan Kayu Set 2 Unit',
+      'Rak Kasut Besi 5 Tingkat',
+      'Meja Sisi Katil Dengan Laci',
+      'Meja Lipat Belajar Pelajar',
+      'Kerusi Santai Balkoni Rotan',
+      'Kabinet TV Rendah Warna Putih',
+      'Meja Komputer Sudut Kompak',
+      'Rak Dapur Bertingkat Serbaguna',
+      'Bangku Panjang Kayu Solid',
+      'Cermin Berdiri Bingkai Kayu',
+    ],
   },
+  // 14 Elektronik
   {
-    title: 'Sofa Ruang Tamu 2 Tempat Duduk',
-    description: 'Sofa fabrik berwarna hijau gelap, struktur rangka masih kukuh dan kusyen selesa. Diberi percuma kerana berpindah rumah.',
-    category: 'Perabot',
-    condition: 'Seperti Baharu',
-    area: 'Bangi, Selangor',
-    pickupNotes: 'Perlu lori kecil atau kenderaan MPV untuk ambil sendiri di tingkat bawah.',
-    imageUrl: '/images/demo/sofa-2-tempat-duduk.jpg',
-    status: 'Tersedia',
-    ownerId: 'demo-user-2',
-    ownerName: 'Encik Amir',
-  },
-  {
-    title: 'Koleksi Buku Rujukan & Novel',
-    description: 'Himpunan tujuh buah novel dan buku rujukan sekolah menengah dalam keadaan bersih tanpa contengan.',
-    category: 'Buku & Alat Tulis',
-    condition: 'Baik',
-    area: 'Petaling Jaya, Selangor',
-    pickupNotes: 'Boleh ambil pada hari bekerja selepas jam 6 petang.',
-    imageUrl: '/images/demo/koleksi-buku.jpg',
-    status: 'Tersedia',
-    ownerId: 'demo-user-3',
-    ownerName: 'Cikgu Sarah',
-  },
-  {
-    title: 'Set Baju Kemeja & T-Shirt Lelaki',
-    description: 'Beberapa helai kemeja kasual dan t-shirt terpakai saiz M dan L yang sudah dicuci bersih serta jarang dipakai.',
-    category: 'Pakaian',
-    condition: 'Seperti Baharu',
-    area: 'Subang Jaya, Selangor',
-    pickupNotes: 'Boleh ambil kesemua sekali di kawasan USJ.',
-    imageUrl: '/images/demo/baju-kemeja.jpg',
-    status: 'Tersedia',
-    ownerId: 'demo-user-4',
-    ownerName: 'Encik Farid',
-  },
-  {
-    title: 'Periuk Nasi Elektrik 1.8L',
-    description: 'Periuk nasi elektrik berkapasiti 1.8 liter, masih berfungsi dengan baik dan periuk dalam tidak melekat.',
-    category: 'Perkakas Dapur',
-    condition: 'Baik',
-    area: 'Kajang, Selangor',
-    pickupNotes: 'Disertakan kabel kuasa asal dan senduk nasi.',
-    imageUrl: '/images/demo/periuk-nasi.jpg',
-    status: 'Tersedia',
-    ownerId: 'demo-user-1',
-    ownerName: 'Puan Rosnah',
-  },
-  {
-    title: 'Basikal Kanak-kanak 16 Inci',
-    description: 'Basikal kanak-kanak warna merah hitam sesuai untuk umur 5 hingga 8 tahun. Brek berfungsi, tayar cuma perlu dipam angin.',
-    category: 'Kanak-kanak',
-    condition: 'Perlu Baiki Ringan',
-    area: 'Gombak, Selangor',
-    pickupNotes: 'Ambil sendiri di hadapan rumah pada waktu pagi atau petang.',
-    imageUrl: '/images/demo/basikal-kanak-kanak.jpg',
-    status: 'Tersedia',
-    ownerId: 'demo-user-4',
-    ownerName: 'Encik Farid',
-  },
-  {
-    title: 'Lampu Meja Belajar LED Lipat',
-    description: 'Lampu meja LED berwarna putih dengan tiga tahap kecerahan, sesuai untuk meja belajar atau bilik tidur.',
     category: 'Elektronik',
-    condition: 'Seperti Baharu',
-    area: 'Cheras, Kuala Lumpur',
-    pickupNotes: 'Disertakan penyesuai palam 3-pin Malaysia.',
     imageUrl: '/images/demo/lampu-meja.jpg',
-    status: 'Tersedia',
-    ownerId: 'demo-user-3',
-    ownerName: 'Cikgu Sarah',
+    altImageUrl: '/images/demo/lampu-meja.jpg',
+    thirdImageUrl: '/images/demo/lampu-meja.jpg',
+    titles: [
+      'Lampu Meja Belajar LED Lipat',
+      'Kipas Berdiri 16 Inci Masih Elok',
+      'Papan Kekunci & Tetikus USB',
+      'Monitor Komputer 22 Inci Full HD',
+      'Pembesar Suara Bluetooth Mudah Alih',
+      'Penghala WiFi Dual Band Terpakai',
+      'Seterika Wap Elektrik Berfungsi Baik',
+      'Pengering Rambut Lipat 1200W',
+      'Kipas Meja Mini USB Untuk Belajar',
+      'Lampu Tidur Sensor Sentuh',
+      'Pemegang Laptop Aluminium Boleh Laras',
+      'Sambungan Soket 4 Hala Dengan Suis',
+      'Mesin Pengisar Buah Kecil',
+      'Jam Penggera Digital Meja',
+    ],
   },
+  // 17 Buku & Alat Tulis
   {
-    title: 'Set Pinggan Mangkuk Seramik',
-    description: 'Set pinggan makan, pinggan kuih, dan mangkuk seramik putih krim yang bersih tanpa retak atau sumbing.',
-    category: 'Perkakas Dapur',
-    condition: 'Seperti Baharu',
-    area: 'Puchong, Selangor',
-    pickupNotes: 'Sila bawa kotak atau beg sendiri semasa mengambil.',
-    imageUrl: '/images/demo/pinggan-mangkuk.jpg',
-    status: 'Tersedia',
-    ownerId: 'demo-user-1',
-    ownerName: 'Puan Rosnah',
-  },
-  {
-    title: 'Beg Sekolah & Kotak Pensel',
-    description: 'Beg galas sekolah berwarna biru gelap bersama kotak pensel kanvas, semua zip masih berfungsi lancar.',
     category: 'Buku & Alat Tulis',
-    condition: 'Baik',
-    area: 'Seremban, Negeri Sembilan',
-    pickupNotes: 'Sesuai untuk pelajar sekolah rendah atau menengah.',
-    imageUrl: '/images/demo/beg-sekolah.jpg',
-    status: 'Tersedia',
-    ownerId: 'demo-user-3',
-    ownerName: 'Cikgu Sarah',
+    imageUrl: '/images/demo/koleksi-buku.jpg',
+    altImageUrl: '/images/demo/beg-sekolah.jpg',
+    thirdImageUrl: '/images/demo/koleksi-buku.jpg',
+    titles: [
+      'Koleksi Buku Rujukan & Novel',
+      'Beg Galas Sekolah Menengah',
+      'Set Buku Latihan SPM Sains & Matematik',
+      'Kamus Dewan Edisi Terkini Terpakai',
+      'Himpunan 5 Buah Novel Remaja',
+      'Buku Nota & Fail Dokumen Kolej',
+      'Kalkulator Saintifik Pelajar Universiti',
+      'Ensiklopedia Bergambar Kanak-kanak',
+      'Set Pen Marker & Alat Tulis Pejabat',
+      'Buku Panduan Pengaturcaraan Web Asas',
+      'Kotak Pensel Kanvas & Set Geometri',
+      'Koleksi Majalah Sains & Teknologi',
+      'Buku Cerita Dwibahasa Sekolah Rendah',
+      'Papan Putih Mini Bersama Pen',
+      'Buku Rujukan MUET & Latihan Menulis',
+      'Set Buku Resepi Masakan Harian',
+      'Beg Fail Dokumen Berzip Pelajar',
+    ],
   },
+  // 15 Pakaian
   {
-    title: 'Kerusi Pejabat Beroda',
-    description: 'Kerusi pejabat jaring hitam dengan roda lancar. Pelaras ketinggian agak perlahan tetapi sangat selesa untuk duduk lama.',
-    category: 'Perabot',
-    condition: 'Perlu Baiki Ringan',
-    area: 'Ampang, Selangor',
-    pickupNotes: 'Ambil sendiri pada hujung minggu.',
-    imageUrl: '/images/demo/kerusi-pejabat.jpg',
-    status: 'Tersedia',
-    ownerId: 'demo-user-2',
-    ownerName: 'Encik Amir',
+    category: 'Pakaian',
+    imageUrl: '/images/demo/baju-kemeja.jpg',
+    altImageUrl: '/images/demo/baju-kemeja.jpg',
+    thirdImageUrl: '/images/demo/baju-kemeja.jpg',
+    titles: [
+      'Set Baju Kemeja & T-Shirt Lelaki',
+      'Baju Kurung Moden Saiz M (Bersih)',
+      'Jaket Denim Terpakai Saiz L',
+      'Seluar Slack Pejabat 3 Helai',
+      'Tudung Bawal & Selendang Pelbagai Warna',
+      'Baju Sukan Lengan Panjang Saiz M',
+      'Kemeja Batik Majlis Rasmi Saiz L',
+      'Skirt Labuh & Blous Wanita Saiz S',
+      'Sweater Rajut Hangat Warna Krim',
+      'Set Pakaian Seragam Sekolah Menengah',
+      'Kasut Sukan Kasual Saiz 41 UK7',
+      'T-Shirt Polo Kolej 4 Helai',
+      'Jubah Lelaki Putih Bersih Saiz M',
+      'Beg Sandang Kain Kanvas Harian',
+      'Kot Hujan Lipat Untuk Penunggang',
+    ],
+  },
+  // 13 Perkakas Dapur
+  {
+    category: 'Perkakas Dapur',
+    imageUrl: '/images/demo/periuk-nasi.jpg',
+    altImageUrl: '/images/demo/pinggan-mangkuk.jpg',
+    thirdImageUrl: '/images/demo/periuk-nasi.jpg',
+    titles: [
+      'Periuk Nasi Elektrik 1.8L',
+      'Set Pinggan Mangkuk Seramik 12 Keping',
+      'Cerek Elektrik Keluli Tahan Karat',
+      'Kuali Tidak Melekat 28cm Bersama Penutup',
+      'Set Bekas Simpanan Makanan Kedap Udara',
+      'Pembakar Roti 2 Keping Terpakai',
+      'Set Cawan Kopi & Piring 6 Unit',
+      'Papan Pemotong Kayu & Set Pisau Dapur',
+      'Jag Air Kaca Dengan 4 Gelas',
+      'Pengukus Makanan 2 Tingkat Elektrik',
+      'Rak Pengering Pinggan Mangkuk Sinki',
+      'Termos Air Panas 2 Liter',
+      'Set Sudu Garfu Keluli 18 Keping',
+    ],
+  },
+  // 11 Kanak-kanak
+  {
+    category: 'Kanak-kanak',
+    imageUrl: '/images/demo/basikal-kanak-kanak.jpg',
+    altImageUrl: '/images/demo/beg-sekolah.jpg',
+    thirdImageUrl: '/images/demo/basikal-kanak-kanak.jpg',
+    titles: [
+      'Basikal Kanak-kanak 16 Inci',
+      'Kereta Sorong Bayi Boleh Lipat',
+      'Set Permainan Blok Kayu Pendidikan',
+      'Beg Sekolah Tadika Bertema Kartun',
+      'Kerusi Makan Bayi Tinggi Mudah Alih',
+      'Skuter 3 Roda Kanak-kanak',
+      'Kotak Mainan Puzzle & Kad Imbasan',
+      'Katil Bayi Kayu Dengan Tilam Nipis',
+      'Set Pakaian Bayi 6-12 Bulan (Bersih)',
+      'Botol Susu & Pensteril Wap Terpakai',
+      'Topi Keledar Basikal Kanak-kanak',
+    ],
+  },
+  // 14 Lain-lain
+  {
+    category: 'Lain-lain',
+    imageUrl: '/images/demo/beg-sekolah.jpg',
+    altImageUrl: '/images/demo/kerusi-pejabat.jpg',
+    thirdImageUrl: '/images/demo/koleksi-buku.jpg',
+    titles: [
+      'Tikar Yoga & Tali Senaman Rumah',
+      'Beg Kembara 40L Untuk Aktiviti Luar',
+      'Pasu Bunga Seramik 4 Unit',
+      'Khemah Perkhemahan 2 Orang Mudah Lipat',
+      'Raket Badminton Berpasangan & Beg',
+      'Kotak Simpanan Plastik Bertutup 3 Unit',
+      'Jam Dinding Kayu Gaya Minimalis',
+      'Alas Kaki & Langsir Ruang Tamu Terpakai',
+      'Set Peralatan Berkebun Mini',
+      'Payung Lipat Besar Tahan Angin',
+      'Bekas Sangkar Kucing Mudah Alih',
+      'Pam Angin Basikal Manual',
+      'Beg Pakaian Beroda Saiz Kabin',
+      'Lampu Solar Taman 2 Unit',
+    ],
   },
 ];
+
+const CONDITIONS = ['Seperti Baharu', 'Baik', 'Baik', 'Seperti Baharu', 'Perlu Baiki Ringan'];
+const STATUSES = ['Tersedia', 'Tersedia', 'Tersedia', 'Tersedia', 'Ditempah', 'Sudah Diambil'];
+
+// Tarikh berbeza antara 1 hingga 108 hari lepas supaya nampak realistik
+const DAYS_AGO_POOL = [
+  1, 2, 3, 4, 6, 8, 10, 12, 15, 18, 21, 24, 27, 30, 34, 38, 42, 46, 51, 56,
+  62, 68, 74, 80, 86, 92, 98, 104, 108, 5, 9, 14, 19, 25, 33, 45, 58, 71, 88, 95,
+];
+
+function buildDemoItems() {
+  const items = [];
+  const nowMs = Date.now();
+  let index = 0;
+
+  for (const group of CATEGORY_CATALOG) {
+    for (let i = 0; i < group.titles.length; i += 1) {
+      const title = group.titles[i];
+      const area = MALAYSIA_AREAS[index % MALAYSIA_AREAS.length];
+      const owner = DEMO_USERS[index % DEMO_USERS.length];
+      const condition = CONDITIONS[index % CONDITIONS.length];
+      const status = index < 10 ? 'Tersedia' : STATUSES[index % STATUSES.length];
+      const daysAgo = DAYS_AGO_POOL[index % DAYS_AGO_POOL.length];
+      const createdAt = new Date(nowMs - daysAgo * 24 * 60 * 60 * 1000).toISOString();
+
+      const imageUrl = `/images/items/item-${String(index + 1).padStart(3, '0')}.jpg`;
+
+      items.push({
+        title,
+        description: `${title} dalam keadaan ${condition.toLowerCase()} untuk dikongsi secara percuma kepada komuniti sekitar ${area}.`,
+        category: group.category,
+        condition,
+        area,
+        pickupNotes: `Boleh ambil sendiri sekitar ${area} pada waktu petang atau hujung minggu mengikut janji temu.`,
+        imageUrl,
+        status,
+        ownerId: owner.uid,
+        ownerName: owner.name,
+        createdAt,
+        updatedAt: createdAt,
+      });
+
+      index += 1;
+    }
+  }
+
+  return items;
+}
+
+const DEMO_ITEMS = buildDemoItems();
 
 const DEMO_BLOGS = [
   {
-    title: 'Program Kongsi Rezeki & Kitar Semula di Kolej Kediaman Universiti',
-    location: 'Dewan Terbuka Kampus, Bangi',
-    eventDate: '15 Nov 2026',
-    summary: 'Catatan aktiviti pengumpulan dan agihan barangan terpakai percuma bersama pelajar tahun akhir serta komuniti setempat.',
+    title: 'Program ShareCycle Turun Padang di Kolej Kediaman Kampus',
+    summary:
+      'Catatan aktiviti pengumpulan dan agihan barangan terpakai percuma bersama pelajar tahun akhir serta komuniti setempat.',
     content: [
       'Seawal jam 8.30 pagi, pasukan sukarelawan ShareCycle mula menyusun meja kayu di laluan berbumbung berhampiran dewan terbuka kolej kediaman. Tujuan program ini ringkas: memberi ruang kepada pelajar yang bakal menamatkan pengajian untuk menyumbangkan barangan yang masih elok sebelum mereka berpindah keluar.',
       'Menjelang jam 10.00 pagi, meja mula dipenuhi buku rujukan, lampu meja belajar, rak kecil, serta pakaian kasual yang sudah dilipat kemas. Setiap barangan diperiksa keadaannya bersama penyumbang sebelum dilabel dan dimuat naik ke katalog ShareCycle supaya pelajar lain yang tidak sempat hadir ke tapak juga boleh melihat senarai terkini.',
@@ -203,13 +361,18 @@ async function runSeed() {
   }
 
   const existingItems = await store.listItems();
-  const existingTitles = new Set(existingItems.map((item) => item.title));
+  const existingByTitle = new Map(existingItems.map((item) => [item.title, item]));
 
   let added = 0;
+  let updated = 0;
   for (const item of DEMO_ITEMS) {
-    if (!existingTitles.has(item.title)) {
+    const existing = existingByTitle.get(item.title);
+    if (!existing) {
       await store.createItem(item);
       added += 1;
+    } else if (existing.imageUrl !== item.imageUrl) {
+      await store.updateItem(existing.id, { imageUrl: item.imageUrl });
+      updated += 1;
     }
   }
 
@@ -223,7 +386,9 @@ async function runSeed() {
     }
   }
 
-  console.log(`Seed selesai (${store.mode}): ${added} iklan & ${addedBlogs} blog baharu ditambah. Jumlah iklan: ${existingItems.length + added}, jumlah blog: ${existingBlogs.length + addedBlogs}`);
+  console.log(
+    `Seed selesai (${store.mode}): ${added} iklan baharu ditambah, ${updated} gambar iklan dikemas kini, ${addedBlogs} blog baharu. Jumlah iklan terkini: ${existingItems.length + added}, jumlah blog: ${existingBlogs.length + addedBlogs}`
+  );
 }
 
 runSeed().catch((err) => {

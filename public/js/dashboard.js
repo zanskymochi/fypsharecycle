@@ -189,7 +189,11 @@ function renderIncoming(requests) {
                 <h3>
                   <a href="/item.html?id=${encodeURIComponent(req.itemId)}">${escapeHtml(req.itemTitle)}</a>
                 </h3>
-                <p><strong>Pemohon:</strong> ${escapeHtml(req.requesterName)} (${escapeHtml(req.contactInfo)})</p>
+                <p><strong>Pemohon:</strong> ${escapeHtml(req.requesterName)}${
+                  req.status === 'Diterima' && req.contactInfo
+                    ? ` (${escapeHtml(req.contactInfo)})`
+                    : ''
+                }</p>
                 <p class="field-hint">${escapeHtml(req.message)}</p>
               </div>
               <div class="dashboard-row-actions">

@@ -206,10 +206,9 @@ export async function initShell(activePage) {
 
   const navItems = [
     { id: 'catalog', href: '/index.html', label: 'Laman Utama' },
-    { id: 'about', href: '/tentang.html', label: 'Tentang Kami' },
     { id: 'services', href: '/perkhidmatan.html', label: 'Perkhidmatan' },
     { id: 'blog', href: '/blog.html', label: 'Blog' },
-    { id: 'contact', href: '/hubungi.html', label: 'Hubungi' },
+    { id: 'about', href: '/tentang.html', label: 'Tentang Kami' },
   ];
 
   if (user && !isAdminUser) {
@@ -251,7 +250,8 @@ export async function initShell(activePage) {
                    <span class="user-avatar-sm" aria-hidden="true">${renderSmallAvatar(user)}</span>
                    <span>${escapeHtml(user.name)}</span>
                  </a>`
-              : `<a class="btn btn-primary" href="/auth.html">Log Masuk</a>`
+              : `<a class="btn btn-header-register" href="/auth.html?mode=register">Daftar Akaun</a>
+                 <a class="btn btn-primary" href="/auth.html">Log Masuk</a>`
           }
         </div>
         <button
@@ -285,7 +285,8 @@ export async function initShell(activePage) {
                 ? `<li><a class="nav-link" href="/profile.html"${activePage === 'profile' ? ' aria-current="page"' : ''}>Profil (${escapeHtml(user.name)})</a></li>
                    ${isAdminUser ? '<li><a class="btn btn-primary" href="/admin.html">Panel Admin</a></li>' : '<li><a class="btn btn-primary" href="/post.html">Mula Menderma</a></li>'}
                    <li><button type="button" class="btn btn-secondary" data-logout-btn>Log Keluar</button></li>`
-                : `<li><a class="btn btn-primary" href="/auth.html">Log Masuk / Daftar</a></li>
+                : `<li><a class="btn btn-primary" href="/auth.html">Log Masuk</a></li>
+                   <li><a class="btn btn-header-register" href="/auth.html?mode=register">Daftar Akaun</a></li>
                    <li><a class="btn btn-secondary" href="/post.html">Mula Menderma</a></li>`
             }
           </ul>
@@ -331,10 +332,9 @@ export async function initShell(activePage) {
         </div>
         <div class="footer-links">
           <a href="/index.html">Laman Utama</a>
-          <a href="/tentang.html">Tentang Kami</a>
           <a href="/perkhidmatan.html">Perkhidmatan</a>
           <a href="/blog.html">Blog</a>
-          <a href="/hubungi.html">Hubungi</a>
+          <a href="/tentang.html">Tentang Kami</a>
           <a href="/post.html">Mula Menderma</a>
         </div>
       </div>

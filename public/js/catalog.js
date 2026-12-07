@@ -149,22 +149,17 @@ function renderItems(items) {
             <a class="item-media-link" href="/item.html?id=${encodeURIComponent(item.id)}" aria-label="Lihat gambar dan butiran ${escapeHtml(item.title)}">
               ${media}
             </a>
-            <span class="media-badge-tl">${escapeHtml(item.category)}</span>
             <span class="media-badge-br">${escapeHtml(item.status)}</span>
           </div>
           <div class="item-body">
-            <div class="item-title-row">
-              <h3 class="item-title">
-                <a href="/item.html?id=${encodeURIComponent(item.id)}">${escapeHtml(item.title)}</a>
-              </h3>
+            <div class="item-price-line">
+              <span class="item-free-tag">Percuma</span>
               <span class="item-date-mono">${escapeHtml(formatDateMalay(item.createdAt))}</span>
             </div>
-            <p class="item-sub-mono">${escapeHtml(item.area)} · ${escapeHtml(item.ownerName)} · ${escapeHtml(item.condition)}</p>
-            <div class="item-footer-action">
-              <a class="btn btn-secondary" href="/item.html?id=${encodeURIComponent(item.id)}">${
-                item.status === 'Tersedia' ? 'Mohon Barangan Ini (RM 0)' : 'Lihat Butiran'
-              }</a>
-            </div>
+            <h3 class="item-title">
+              <a href="/item.html?id=${encodeURIComponent(item.id)}">${escapeHtml(item.title)}</a>
+            </h3>
+            <p class="item-sub-mono">${escapeHtml(item.area)} · ${escapeHtml(item.condition)}</p>
           </div>
         </article>
       `;
@@ -260,8 +255,13 @@ function updatePillCounts(allItems) {
   categoryPillsEl.querySelectorAll('[data-quick-category]').forEach((btn) => {
     const val = btn.getAttribute('data-quick-category') || '';
     const count = val === '' ? allItems.length : counts.get(val) || 0;
-    const baseLabel = val === '' ? 'SEMUA' : val.toUpperCase();
-    btn.innerHTML = `${escapeHtml(baseLabel)} <span class="catalog-pill-count">${count}</span>`;
+    const baseLabel = val === '' ? 'Semua' : val;
+    const labelEl = btn.querySelector('.cat-icon-label');
+    if (labelEl) {
+      labelEl.innerHTML = `${escapeHtml(baseLabel)} <span class="catalog-pill-count">(${count})</span>`;
+    } else {
+      btn.innerHTML = `${escapeHtml(baseLabel)} <span class="catalog-pill-count">${count}</span>`;
+    }
   });
 }
 
@@ -389,8 +389,12 @@ function initWelcomeScreen() {
   let currentX = 0;
   let touchStartY = 0;
 
-  const maxOffset = () =>
-    Math.max(1, welcomeSwipeTrack.clientWidth - welcomeSwipeThumb.offsetWidth - 8);
+  const welcomeRecipient = document.getElementById('welcome-recipient');
+
+  const maxOffset = () => {
+    const recipientReserve = welcomeRecipient ? welcomeRecipient.offsetWidth + 8 : 8;
+    return Math.max(1, welcomeSwipeTrack.clientWidth - welcomeSwipeThumb.offsetWidth - recipientReserve);
+  };
 
   const setThumbProgress = (offsetPx) => {
     const limit = maxOffset();
@@ -404,6 +408,7 @@ function initWelcomeScreen() {
     if (welcomeSwipeLabel) {
       welcomeSwipeLabel.style.opacity = String(Math.max(0, 1 - ratio * 1.6));
     }
+    welcomeSwipeTrack.classList.toggle('is-receiving', ratio >= 0.65);
   };
 
   const dismissWelcome = () => {
@@ -418,11 +423,15 @@ function initWelcomeScreen() {
       return;
     }
 
-    welcomeScreen.classList.add('is-leaving');
+    welcomeSwipeTrack.classList.add('is-delivered');
     setTimeout(() => {
-      welcomeScreen.hidden = true;
-      welcomeScreen.classList.remove('is-leaving');
-    }, 450);
+      welcomeScreen.classList.add('is-leaving');
+      setTimeout(() => {
+        welcomeScreen.hidden = true;
+        welcomeScreen.classList.remove('is-leaving');
+        welcomeSwipeTrack.classList.remove('is-delivered', 'is-receiving');
+      }, 450);
+    }, 420);
   };
 
   welcomeScreen.hidden = false;
@@ -494,8 +503,124 @@ function initWelcomeScreen() {
   });
 }
 
+function initHeroSwipes() {
+  const tracks = document.querySelectorAll('.hero-swipe-track');
+  const popup = document.getElementById('hero-swipe-popup');
+  if (!tracks.length) return;
+
+  const resetters = [];
+
+  tracks.forEach((track) => {
+    const thumb = track.querySelector('.hero-swipe-thumb');
+    const fill = track.querySelector('.hero-swipe-fill');
+    const label = track.querySelector('.hero-swipe-label');
+    const target = track.querySelector('.hero-swipe-target');
+    const action = track.dataset.swipeAction;
+    if (!thumb) return;
+
+    let dragging = false;
+    let completed = false;
+    let startX = 0;
+    let currentX = 0;
+
+    const maxOffset = () => {
+      const targetReserve = target ? target.offsetWidth + 10 : 10;
+      return Math.max(1, track.clientWidth - thumb.offsetWidth - targetReserve);
+    };
+
+    const setProgress = (px) => {
+      const limit = maxOffset();
+      const clamped = Math.max(0, Math.min(px, limit));
+      currentX = clamped;
+      const ratio = clamped / limit;
+      thumb.style.transform = `translateX(${clamped}px)`;
+      if (fill) fill.style.transform = `scaleX(${ratio})`;
+      if (label) label.style.opacity = String(Math.max(0, 1 - ratio * 1.6));
+      track.classList.toggle('is-near', ratio >= 0.65);
+    };
+
+    const resetTrack = () => {
+      dragging = false;
+      completed = false;
+      thumb.classList.remove('is-dragging');
+      track.classList.remove('is-done', 'is-near');
+      setProgress(0);
+      if (popup) popup.hidden = true;
+    };
+    resetters.push(resetTrack);
+
+    const completeAction = () => {
+      if (completed) return;
+      completed = true;
+      setProgress(maxOffset());
+      track.classList.add('is-done');
+
+      if (popup) {
+        popup.textContent =
+          action === 'donate'
+            ? '💚 Barang diserahkan! Membuka halaman Mula Menderma...'
+            : '🔍 Menjumpai barangan! Membawa anda ke katalog...';
+        popup.hidden = false;
+      }
+
+      setTimeout(() => {
+        if (action === 'donate') {
+          resetTrack();
+          window.location.href = '/post.html';
+          return;
+        }
+        const catalogSection = document.getElementById('katalog');
+        if (catalogSection) {
+          catalogSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        setTimeout(resetTrack, 450);
+      }, 420);
+    };
+
+    thumb.addEventListener('pointerdown', (event) => {
+      if (completed) return;
+      dragging = true;
+      startX = event.clientX - currentX;
+      thumb.classList.add('is-dragging');
+      thumb.setPointerCapture(event.pointerId);
+    });
+
+    thumb.addEventListener('pointermove', (event) => {
+      if (!dragging || completed) return;
+      setProgress(event.clientX - startX);
+    });
+
+    const endDrag = () => {
+      if (!dragging || completed) return;
+      dragging = false;
+      thumb.classList.remove('is-dragging');
+      if (currentX >= maxOffset() * 0.7) {
+        completeAction();
+      } else {
+        setProgress(0);
+      }
+    };
+
+    thumb.addEventListener('pointerup', endDrag);
+    thumb.addEventListener('pointercancel', endDrag);
+
+    thumb.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        completeAction();
+      }
+    });
+  });
+
+  // Reset tracks when returning to the page via browser back/forward cache.
+  window.addEventListener('pageshow', () => {
+    resetters.forEach((reset) => reset());
+  });
+}
+
 async function init() {
   initWelcomeScreen();
+  initHeroSwipes();
   await initShell('catalog');
   await loadCatalog();
 }
