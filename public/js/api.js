@@ -95,11 +95,12 @@ export async function refreshCurrentUser() {
   }
 }
 
-export async function updateProfile({ name, area, phone, bio }) {
+export async function updateProfile(payload) {
   const token = getStoredToken();
+  const body = payload instanceof FormData ? payload : JSON.stringify(payload);
   const { user } = await apiRequest('/api/auth/profile', {
     method: 'POST',
-    body: JSON.stringify({ name, area, phone, bio }),
+    body,
   });
   if (token) {
     saveSession(token, user);

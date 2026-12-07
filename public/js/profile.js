@@ -1,16 +1,21 @@
 import { apiRequest, logoutAccount, updateProfile } from './api.js';
-import { escapeHtml, formatDateMalay, initShell, showToast, statusTagClass } from './ui.js';
+import { bindModal, escapeHtml, formatDateMalay, initShell, showToast, statusTagClass } from './ui.js';
 
 const gateEl = document.getElementById('profile-gate');
 const workspaceEl = document.getElementById('profile-workspace');
+const backLinkEl = document.getElementById('profile-back-link');
 const headingEl = document.getElementById('profile-page-heading');
 const subtitleEl = document.getElementById('profile-page-subtitle');
 const summaryEl = document.getElementById('profile-summary');
 
-const editCardEl = document.getElementById('profile-edit-card');
+const editModalBackdrop = document.getElementById('profile-edit-modal');
+const closeEditBtn = document.getElementById('close-profile-edit');
+const cancelEditBtn = document.getElementById('cancel-profile-edit');
 const formEl = document.getElementById('profile-form');
 const errorBox = document.getElementById('profile-error');
-const successBox = document.getElementById('profile-success');
+const avatarInput = document.getElementById('profile-avatar-input');
+const avatarPreviewEl = document.getElementById('avatar-preview-circle');
+const removeAvatarBtn = document.getElementById('remove-avatar-btn');
 const nameInput = document.getElementById('profile-name');
 const areaInput = document.getElementById('profile-area');
 const phoneInput = document.getElementById('profile-phone');
@@ -21,9 +26,42 @@ const itemsSectionEl = document.getElementById('profile-items-section');
 const itemsHeadingEl = document.getElementById('profile-items-heading');
 const itemsGridEl = document.getElementById('profile-items-grid');
 
+let activeProfile = null;
+let myItemsCache = [];
+let removeAvatarFlag = false;
+let previewObjectUrl = '';
+
+const editModal = bindModal({
+  backdrop: editModalBackdrop,
+  closeBtn: closeEditBtn,
+  onClose: () => {
+    errorBox.hidden = true;
+    errorBox.textContent = '';
+  },
+});
+
+cancelEditBtn.addEventListener('click', () => editModal.close());
+
 function userInitial(name) {
   const trimmed = (name || 'P').trim();
   return trimmed ? trimmed.charAt(0).toUpperCase() : 'P';
+}
+
+function renderAvatarContent(profile, size = 88) {
+  if (profile.avatarUrl) {
+    return `<img src="${escapeHtml(profile.avatarUrl)}" alt="Gambar profil ${escapeHtml(profile.name)}" width="${size}" height="${size}">`;
+  }
+  return escapeHtml(userInitial(profile.name));
+}
+
+function syncAvatarPreview(url, name) {
+  if (url) {
+    avatarPreviewEl.innerHTML = `<img src="${escapeHtml(url)}" alt="Pratonton gambar profil" width="68" height="68">`;
+    removeAvatarBtn.hidden = false;
+  } else {
+    avatarPreviewEl.textContent = userInitial(name);
+    removeAvatarBtn.hidden = true;
+  }
 }
 
 function renderSummary(profile, items, isOwnProfile) {
@@ -32,56 +70,87 @@ function renderSummary(profile, items, isOwnProfile) {
   const takenCount = items.filter((item) => item.status === 'Sudah Diambil').length;
 
   summaryEl.innerHTML = `
-    <div class="profile-identity">
-      <div class="profile-avatar-lg" aria-hidden="true">${escapeHtml(userInitial(profile.name))}</div>
-      <div>
+    <div class="profile-cover" aria-hidden="true"></div>
+    <div class="profile-card-body">
+      <div class="profile-top-row">
+        <div class="profile-avatar-xl">${renderAvatarContent(profile, 88)}</div>
+        ${
+          isOwnProfile
+            ? `<button type="button" class="btn btn-primary" id="open-profile-edit-btn">Kemas Kini Profil</button>`
+            : ''
+        }
+      </div>
+
+      <div class="profile-header-text">
         <h2>${escapeHtml(profile.name)}</h2>
         <p class="field-hint">${escapeHtml(profile.area || 'Kawasan belum dinyatakan')}</p>
       </div>
-    </div>
 
-    ${
-      profile.bio
-        ? `<p class="profile-bio">${escapeHtml(profile.bio)}</p>`
-        : `<p class="field-hint">Belum ada bio ringkas.</p>`
-    }
-
-    <dl class="profile-meta-list">
       ${
-        isOwnProfile && profile.email
-          ? `<div><dt>E-mel akaun</dt><dd>${escapeHtml(profile.email)}</dd></div>`
+        profile.bio
+          ? `<p class="profile-bio">${escapeHtml(profile.bio)}</p>`
+          : `<p class="field-hint">Belum ada bio ringkas.</p>`
+      }
+
+      <div class="profile-stats-bar">
+        <div>
+          <div class="profile-stat-value">${totalCount}</div>
+          <div class="profile-stat-label">Jumlah Sumbangan</div>
+        </div>
+        <div>
+          <div class="profile-stat-value">${availableCount}</div>
+          <div class="profile-stat-label">Masih Tersedia</div>
+        </div>
+        <div>
+          <div class="profile-stat-value">${takenCount}</div>
+          <div class="profile-stat-label">Sudah Diambil</div>
+        </div>
+      </div>
+
+      <dl class="profile-meta-list">
+        ${
+          isOwnProfile && profile.email
+            ? `<div><dt>E-mel akaun</dt><dd>${escapeHtml(profile.email)}</dd></div>`
+            : ''
+        }
+        ${
+          isOwnProfile
+            ? `<div><dt>Nombor telefon / WhatsApp</dt><dd>${escapeHtml(profile.phone || 'Belum diisi')}</dd></div>`
+            : ''
+        }
+        <div>
+          <dt>Menyertai sejak</dt>
+          <dd>${escapeHtml(formatDateMalay(profile.createdAt) || 'Baharu')}</dd>
+        </div>
+      </dl>
+
+      ${
+        isOwnProfile
+          ? `<div class="action-row">
+               ${profile.role === 'admin' ? '<a class="btn btn-secondary" href="/admin.html">Panel Admin</a>' : '<a class="btn btn-secondary" href="/post.html">Mula Menderma</a>'}
+               <a class="btn btn-secondary" href="/profile.html?uid=${encodeURIComponent(profile.uid)}">Lihat Profil Awam</a>
+             </div>
+             <div class="owner-controls">
+               <button type="button" class="btn btn-danger" id="profile-logout-btn">Log Keluar</button>
+             </div>`
           : ''
       }
-      <div>
-        <dt>Menyertai sejak</dt>
-        <dd>${escapeHtml(formatDateMalay(profile.createdAt) || 'Baharu')}</dd>
-      </div>
-      <div>
-        <dt>Jumlah sumbangan</dt>
-        <dd>${totalCount} iklan</dd>
-      </div>
-      <div>
-        <dt>Masih tersedia</dt>
-        <dd>${availableCount} barang</dd>
-      </div>
-      <div>
-        <dt>Sudah diambil</dt>
-        <dd>${takenCount} barang</dd>
-      </div>
-    </dl>
-
-    ${
-      isOwnProfile
-        ? `<div class="action-row">
-             <a class="btn btn-primary" href="/post.html">Mula Menderma</a>
-             <a class="btn btn-secondary" href="/profile.html?uid=${encodeURIComponent(profile.uid)}">Lihat Profil Awam</a>
-           </div>
-           <div class="owner-controls">
-             <button type="button" class="btn btn-danger" id="profile-logout-btn">Log Keluar</button>
-           </div>`
-        : ''
-    }
+    </div>
   `;
+
+  const openEditBtn = summaryEl.querySelector('#open-profile-edit-btn');
+  if (openEditBtn) {
+    openEditBtn.addEventListener('click', (event) => {
+      nameInput.value = activeProfile.name || '';
+      areaInput.value = activeProfile.area || '';
+      phoneInput.value = activeProfile.phone || '';
+      bioInput.value = activeProfile.bio || '';
+      avatarInput.value = '';
+      removeAvatarFlag = false;
+      syncAvatarPreview(activeProfile.avatarUrl, activeProfile.name);
+      editModal.open(event.currentTarget);
+    });
+  }
 
   const logoutBtn = summaryEl.querySelector('#profile-logout-btn');
   if (logoutBtn) {
@@ -130,6 +199,87 @@ function renderUserItems(items, ownerName) {
   `;
 }
 
+avatarInput.addEventListener('change', () => {
+  errorBox.hidden = true;
+  const file = avatarInput.files?.[0];
+  if (!file) return;
+
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    errorBox.textContent = 'Format gambar tidak disokong. Sila pilih fail JPG, PNG, atau WebP.';
+    errorBox.hidden = false;
+    avatarInput.value = '';
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    errorBox.textContent = 'Saiz gambar melebihi had 5MB. Sila pilih gambar yang lebih kecil.';
+    errorBox.hidden = false;
+    avatarInput.value = '';
+    return;
+  }
+
+  if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+  previewObjectUrl = URL.createObjectURL(file);
+  removeAvatarFlag = false;
+  syncAvatarPreview(previewObjectUrl, nameInput.value);
+});
+
+removeAvatarBtn.addEventListener('click', () => {
+  avatarInput.value = '';
+  if (previewObjectUrl) {
+    URL.revokeObjectURL(previewObjectUrl);
+    previewObjectUrl = '';
+  }
+  removeAvatarFlag = true;
+  syncAvatarPreview('', nameInput.value);
+});
+
+formEl.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  errorBox.hidden = true;
+
+  const name = nameInput.value.trim();
+  const area = areaInput.value.trim();
+  const phone = phoneInput.value.trim();
+  const bio = bioInput.value.trim();
+
+  if (name.length < 2) {
+    errorBox.textContent = 'Nama penuh mesti sekurang-kurangnya 2 aksara.';
+    errorBox.hidden = false;
+    nameInput.focus();
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('name', name);
+  formData.append('area', area);
+  formData.append('phone', phone);
+  formData.append('bio', bio);
+  if (avatarInput.files?.[0]) {
+    formData.append('image', avatarInput.files[0]);
+  }
+  if (removeAvatarFlag) {
+    formData.append('removeAvatar', 'true');
+  }
+
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'Menyimpan...';
+
+  try {
+    const updated = await updateProfile(formData);
+    activeProfile = { ...activeProfile, ...updated };
+    renderSummary(activeProfile, myItemsCache, true);
+    editModal.close();
+    showToast('Profil berjaya dikemas kini.');
+    await initShell('profile');
+  } catch (err) {
+    errorBox.textContent = err.message || 'Gagal mengemas kini profil.';
+    errorBox.hidden = false;
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'Simpan Profil';
+  }
+});
+
 async function loadPublicProfile(uid) {
   gateEl.innerHTML = `
     <div class="state-panel" role="status">
@@ -162,62 +312,25 @@ async function loadPublicProfile(uid) {
 }
 
 async function loadOwnProfile(currentUser) {
+  activeProfile = currentUser;
   headingEl.textContent = 'Profil Saya';
-  subtitleEl.textContent = 'Kemas kini maklumat diri anda supaya proses penyerahan barang lebih lancar.';
+  subtitleEl.textContent = 'Lihat maklumat diri, gambar profil, dan rekod sumbangan komuniti anda.';
   document.title = 'Profil Saya | ShareCycle';
 
-  nameInput.value = currentUser.name || '';
-  areaInput.value = currentUser.area || '';
-  phoneInput.value = currentUser.phone || '';
-  bioInput.value = currentUser.bio || '';
-
-  let myItems = [];
-  try {
-    const res = await apiRequest(`/api/items?ownerId=${encodeURIComponent(currentUser.uid)}`);
-    myItems = res.items || [];
-  } catch {
-    myItems = [];
+  if (currentUser.role === 'admin' && backLinkEl) {
+    backLinkEl.href = '/admin.html';
+    backLinkEl.textContent = 'Kembali ke Panel Admin';
   }
 
-  renderSummary(currentUser, myItems, true);
-  editCardEl.hidden = false;
+  try {
+    const res = await apiRequest(`/api/items?ownerId=${encodeURIComponent(currentUser.uid)}`);
+    myItemsCache = res.items || [];
+  } catch {
+    myItemsCache = [];
+  }
+
+  renderSummary(activeProfile, myItemsCache, true);
   workspaceEl.hidden = false;
-
-  formEl.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    errorBox.hidden = true;
-    successBox.hidden = true;
-
-    const name = nameInput.value.trim();
-    const area = areaInput.value.trim();
-    const phone = phoneInput.value.trim();
-    const bio = bioInput.value.trim();
-
-    if (name.length < 2) {
-      errorBox.textContent = 'Nama penuh mesti sekurang-kurangnya 2 aksara.';
-      errorBox.hidden = false;
-      nameInput.focus();
-      return;
-    }
-
-    saveBtn.disabled = true;
-    saveBtn.textContent = 'Menyimpan...';
-
-    try {
-      const updated = await updateProfile({ name, area, phone, bio });
-      renderSummary(updated, myItems, true);
-      successBox.textContent = 'Profil anda berjaya dikemas kini.';
-      successBox.hidden = false;
-      showToast('Profil disimpan.');
-      await initShell('profile');
-    } catch (err) {
-      errorBox.textContent = err.message || 'Gagal mengemas kini profil.';
-      errorBox.hidden = false;
-    } finally {
-      saveBtn.disabled = false;
-      saveBtn.textContent = 'Simpan Profil';
-    }
-  });
 }
 
 async function init() {

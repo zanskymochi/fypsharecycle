@@ -162,6 +162,24 @@ const DEMO_ITEMS = [
   },
 ];
 
+const DEMO_BLOGS = [
+  {
+    title: 'Program Kongsi Rezeki & Kitar Semula di Kolej Kediaman Universiti',
+    location: 'Dewan Terbuka Kampus, Bangi',
+    eventDate: '15 Nov 2026',
+    summary: 'Catatan aktiviti pengumpulan dan agihan barangan terpakai percuma bersama pelajar tahun akhir serta komuniti setempat.',
+    content: [
+      'Seawal jam 8.30 pagi, pasukan sukarelawan ShareCycle mula menyusun meja kayu di laluan berbumbung berhampiran dewan terbuka kolej kediaman. Tujuan program ini ringkas: memberi ruang kepada pelajar yang bakal menamatkan pengajian untuk menyumbangkan barangan yang masih elok sebelum mereka berpindah keluar.',
+      'Menjelang jam 10.00 pagi, meja mula dipenuhi buku rujukan, lampu meja belajar, rak kecil, serta pakaian kasual yang sudah dilipat kemas. Setiap barangan diperiksa keadaannya bersama penyumbang sebelum dilabel dan dimuat naik ke katalog ShareCycle supaya pelajar lain yang tidak sempat hadir ke tapak juga boleh melihat senarai terkini.',
+      'Pada sesi petang, pelajar tahun satu dan beberapa keluarga dari kawasan kejiranan berhampiran datang memilih barangan yang mereka perlukan tanpa sebarang bayaran. Antara momen paling bermakna hari itu ialah apabila sebuah meja belajar kayu dan set pinggan mangkuk terus mendapat penerima baharu dalam tempoh kurang dua jam selepas disiarkan.',
+      'Melalui aktiviti lapangan seperti ini, ShareCycle bukan sahaja membantu mengurangkan barangan terbuang di akhir semester, malah membina hubungan terus antara penyumbang dan penerima di dalam komuniti kampus.',
+    ].join('\n\n'),
+    imageUrl: '/images/demo/blog-kampus.jpg',
+    authorId: 'demo-admin-1',
+    authorName: 'Pentadbir ShareCycle',
+  },
+];
+
 async function runSeed() {
   const firebaseContext = initFirebaseContext(process.env.STORAGE_MODE || 'auto');
   const store = createStore({
@@ -195,7 +213,17 @@ async function runSeed() {
     }
   }
 
-  console.log(`Seed selesai (${store.mode}): ${added} iklan baharu ditambah. Jumlah iklan sekarang: ${existingItems.length + added}`);
+  const existingBlogs = await store.listBlogs();
+  const existingBlogTitles = new Set(existingBlogs.map((b) => b.title));
+  let addedBlogs = 0;
+  for (const blog of DEMO_BLOGS) {
+    if (!existingBlogTitles.has(blog.title)) {
+      await store.createBlog(blog);
+      addedBlogs += 1;
+    }
+  }
+
+  console.log(`Seed selesai (${store.mode}): ${added} iklan & ${addedBlogs} blog baharu ditambah. Jumlah iklan: ${existingItems.length + added}, jumlah blog: ${existingBlogs.length + addedBlogs}`);
 }
 
 runSeed().catch((err) => {

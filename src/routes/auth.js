@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { Router } from 'express';
 import { sanitizeMultiline, sanitizeText } from '../config/constants.js';
 import { signLocalToken } from '../middleware/auth.js';
+import { handleImageUpload } from '../middleware/upload.js';
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -16,6 +17,7 @@ function publicUser(user) {
     area: user.area || '',
     phone: user.phone || '',
     bio: user.bio || '',
+    avatarUrl: user.avatarUrl || '',
     createdAt: user.createdAt,
   };
 }
@@ -117,8 +119,8 @@ export function createAuthRouter({ firebaseContext, store, requireAuth }) {
     }
   });
 
-  // Syncs or updates the authenticated user's profile in Firestore or local store.
-  router.post('/profile', requireAuth, async (req, res, next) => {
+  // Syncs or updates the authenticated user's profile (including optional avatar upload).
+  router.post('/profile', requireAuth, handleImageUpload, async (req, res, next) => {
     try {
       const existing = await store.findUserById(req.user.uid);
       const name =
@@ -142,6 +144,19 @@ export function createAuthRouter({ firebaseContext, store, requireAuth }) {
         return res.status(400).json({ error: 'Nama penuh mesti sekurang-kurangnya 2 aksara.' });
       }
 
+      let avatarUrl = existing?.avatarUrl || '';
+      if (req.file) {
+        avatarUrl = await store.saveImage(req.file);
+        if (existing?.avatarUrl) {
+          await store.deleteImage(existing.avatarUrl);
+        }
+      } else if (req.body?.removeAvatar === 'true') {
+        if (existing?.avatarUrl) {
+          await store.deleteImage(existing.avatarUrl);
+        }
+        avatarUrl = '';
+      }
+
       const updated = await store.saveUser({
         uid: req.user.uid,
         email: req.user.email,
@@ -149,6 +164,7 @@ export function createAuthRouter({ firebaseContext, store, requireAuth }) {
         area,
         phone,
         bio,
+        avatarUrl,
         createdAt: existing?.createdAt || new Date().toISOString(),
       });
 
@@ -175,6 +191,7 @@ export function createAuthRouter({ firebaseContext, store, requireAuth }) {
           name: user.name,
           area: user.area || '',
           bio: user.bio || '',
+          avatarUrl: user.avatarUrl || '',
           createdAt: user.createdAt || '',
         },
         items,

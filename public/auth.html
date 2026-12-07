@@ -7,7 +7,7 @@
   <meta name="description" content="Log masuk atau daftar akaun ShareCycle untuk mengiklankan dan memohon barangan terpakai percuma.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/components.css">
@@ -20,141 +20,153 @@
 
   <main id="main-content">
     <div class="container">
-      <div class="page-head">
-        <h1>Akaun ShareCycle</h1>
-        <p>Gunakan akaun anda untuk menyiarkan iklan barang terpakai, mengurus status, dan berhubung dengan penerima dalam komuniti.</p>
-      </div>
-
-      <section class="form-card" aria-label="Pengesahan akaun">
-        <div class="tab-list" role="tablist" aria-label="Pilih tindakan akaun">
-          <button
-            class="tab-btn"
-            type="button"
-            role="tab"
-            id="tab-login"
-            aria-selected="true"
-            aria-controls="panel-login"
-          >
-            Log Masuk
-          </button>
-          <button
-            class="tab-btn"
-            type="button"
-            role="tab"
-            id="tab-register"
-            aria-selected="false"
-            aria-controls="panel-register"
-          >
-            Daftar Akaun Baharu
-          </button>
+      <section class="auth-split" aria-label="Pengesahan akaun ShareCycle">
+        <div class="auth-wave-panel">
+          <div>
+            <h1>Kongsi Barang Terpakai, Kurangkan Pembaziran.</h1>
+            <p>Sertai komuniti ShareCycle untuk menyenaraikan barangan yang masih elok atau memohon barang keperluan secara percuma.</p>
+          </div>
+          <ul class="auth-wave-points">
+            <li>100% percuma tanpa caj tersembunyi</li>
+            <li>Hubungan terus antara penderma dan penerima</li>
+            <li>Urus iklan serta permohonan dalam satu akaun</li>
+          </ul>
         </div>
 
-        <div class="alert alert-error" id="auth-error" role="alert" hidden></div>
+        <div class="auth-form-panel">
+          <div class="auth-emblem" aria-hidden="true">S</div>
+          <h2 class="auth-welcome-title">SELAMAT DATANG</h2>
 
-        <div class="tab-panel" id="panel-login" role="tabpanel" aria-labelledby="tab-login">
-          <form class="form-stack" id="login-form" novalidate>
-            <div class="field">
-              <label for="login-email">Alamat e-mel</label>
-              <input
-                class="field-input"
-                id="login-email"
-                name="email"
-                type="email"
-                autocomplete="email"
-                required
-                placeholder="nama@emel.com"
-              >
-            </div>
+          <div class="tab-list" role="tablist" aria-label="Pilih tindakan akaun">
+            <button
+              class="tab-btn"
+              type="button"
+              role="tab"
+              id="tab-login"
+              aria-selected="true"
+              aria-controls="panel-login"
+            >
+              Log Masuk
+            </button>
+            <button
+              class="tab-btn"
+              type="button"
+              role="tab"
+              id="tab-register"
+              aria-selected="false"
+              aria-controls="panel-register"
+            >
+              Daftar Akaun Baharu
+            </button>
+          </div>
 
-            <div class="field">
-              <label for="login-password">Kata laluan</label>
-              <input
-                class="field-input"
-                id="login-password"
-                name="password"
-                type="password"
-                autocomplete="current-password"
-                required
-                placeholder="Masukkan kata laluan anda"
-              >
-            </div>
+          <div class="alert alert-error" id="auth-error" role="alert" hidden></div>
 
-            <div class="action-row">
-              <button class="btn btn-primary" type="submit" id="login-submit-btn">Log Masuk</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="tab-panel" id="panel-register" role="tabpanel" aria-labelledby="tab-register" hidden>
-          <form class="form-stack" id="register-form" novalidate>
-            <div class="field">
-              <label for="register-name">Nama penuh</label>
-              <input
-                class="field-input"
-                id="register-name"
-                name="name"
-                type="text"
-                autocomplete="name"
-                required
-                placeholder="Nama anda"
-              >
-            </div>
-
-            <div class="field">
-              <label for="register-email">Alamat e-mel</label>
-              <input
-                class="field-input"
-                id="register-email"
-                name="email"
-                type="email"
-                autocomplete="email"
-                required
-                placeholder="nama@emel.com"
-              >
-            </div>
-
-            <div class="field">
-              <label for="register-password">Kata laluan (minimum 6 aksara)</label>
-              <input
-                class="field-input"
-                id="register-password"
-                name="password"
-                type="password"
-                autocomplete="new-password"
-                minlength="6"
-                required
-                placeholder="Minimum 6 aksara"
-              >
-            </div>
-
-            <div class="form-row-2">
+          <div class="tab-panel" id="panel-login" role="tabpanel" aria-labelledby="tab-login">
+            <form class="form-stack" id="login-form" novalidate>
               <div class="field">
-                <label for="register-area">Kawasan tempat tinggal (pilihan)</label>
+                <label for="login-email">Alamat e-mel</label>
                 <input
                   class="field-input"
-                  id="register-area"
-                  name="area"
+                  id="login-email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  required
+                  placeholder="nama@emel.com"
+                >
+              </div>
+
+              <div class="field">
+                <label for="login-password">Kata laluan</label>
+                <input
+                  class="field-input"
+                  id="login-password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  required
+                  placeholder="Masukkan kata laluan anda"
+                >
+              </div>
+
+              <div class="action-row" style="margin-top: 0.5rem;">
+                <button class="btn btn-primary auth-submit-pill" type="submit" id="login-submit-btn">LOG MASUK</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="tab-panel" id="panel-register" role="tabpanel" aria-labelledby="tab-register" hidden>
+            <form class="form-stack" id="register-form" novalidate>
+              <div class="field">
+                <label for="register-name">Nama penuh</label>
+                <input
+                  class="field-input"
+                  id="register-name"
+                  name="name"
                   type="text"
-                  placeholder="Contoh: Bangi, Selangor"
+                  autocomplete="name"
+                  required
+                  placeholder="Nama anda"
                 >
               </div>
 
               <div class="field">
-                <label for="register-phone">Nombor telefon / WhatsApp (pilihan)</label>
+                <label for="register-email">Alamat e-mel</label>
                 <input
                   class="field-input"
-                  id="register-phone"
-                  name="phone"
-                  type="tel"
-                  placeholder="Contoh: 012-3456789"
+                  id="register-email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  required
+                  placeholder="nama@emel.com"
                 >
               </div>
-            </div>
 
-            <div class="action-row">
-              <button class="btn btn-accent" type="submit" id="register-submit-btn">Daftar Akaun</button>
-            </div>
-          </form>
+              <div class="field">
+                <label for="register-password">Kata laluan (minimum 6 aksara)</label>
+                <input
+                  class="field-input"
+                  id="register-password"
+                  name="password"
+                  type="password"
+                  autocomplete="new-password"
+                  minlength="6"
+                  required
+                  placeholder="Minimum 6 aksara"
+                >
+              </div>
+
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="register-area">Kawasan (pilihan)</label>
+                  <input
+                    class="field-input"
+                    id="register-area"
+                    name="area"
+                    type="text"
+                    placeholder="Contoh: Bangi, Selangor"
+                  >
+                </div>
+
+                <div class="field">
+                  <label for="register-phone">No. WhatsApp (pilihan)</label>
+                  <input
+                    class="field-input"
+                    id="register-phone"
+                    name="phone"
+                    type="tel"
+                    placeholder="Contoh: 012-3456789"
+                  >
+                </div>
+              </div>
+
+              <div class="action-row" style="margin-top: 0.5rem;">
+                <button class="btn btn-primary auth-submit-pill" type="submit" id="register-submit-btn">DAFTAR AKAUN</button>
+              </div>
+            </form>
+          </div>
         </div>
       </section>
     </div>

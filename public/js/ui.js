@@ -90,6 +90,13 @@ export function bindModal({ backdrop, closeBtn, onClose }) {
   return { open, close };
 }
 
+function renderSmallAvatar(user) {
+  if (user?.avatarUrl) {
+    return `<img src="${escapeHtml(user.avatarUrl)}" alt="" width="28" height="28">`;
+  }
+  return escapeHtml((user?.name || 'P').trim().charAt(0).toUpperCase());
+}
+
 export async function initShell(activePage) {
   const headerSlot = document.getElementById('site-header');
   const footerSlot = document.getElementById('site-footer');
@@ -118,7 +125,7 @@ export async function initShell(activePage) {
             ${
               user
                 ? `<a class="user-chip-link" href="/profile.html" aria-label="Buka profil ${escapeHtml(user.name)}">
-                     <span class="user-avatar-sm" aria-hidden="true">${escapeHtml((user.name || 'A').trim().charAt(0).toUpperCase())}</span>
+                     <span class="user-avatar-sm" aria-hidden="true">${renderSmallAvatar(user)}</span>
                      <span>${escapeHtml(user.name)}</span>
                    </a>`
                 : `<a class="btn btn-primary" href="/auth.html?next=%2Fadmin.html">Log Masuk</a>`
@@ -201,6 +208,7 @@ export async function initShell(activePage) {
     { id: 'catalog', href: '/index.html', label: 'Laman Utama' },
     { id: 'about', href: '/tentang.html', label: 'Tentang Kami' },
     { id: 'services', href: '/perkhidmatan.html', label: 'Perkhidmatan' },
+    { id: 'blog', href: '/blog.html', label: 'Blog' },
     { id: 'contact', href: '/hubungi.html', label: 'Hubungi' },
   ];
 
@@ -240,7 +248,7 @@ export async function initShell(activePage) {
             user
               ? `${isAdminUser ? '<a class="btn btn-primary" href="/admin.html">Panel Admin</a>' : '<a class="btn btn-primary" href="/post.html">Mula Menderma</a>'}
                  <a class="user-chip-link" href="/profile.html" aria-label="Buka profil ${escapeHtml(user.name)}">
-                   <span class="user-avatar-sm" aria-hidden="true">${escapeHtml((user.name || 'P').trim().charAt(0).toUpperCase())}</span>
+                   <span class="user-avatar-sm" aria-hidden="true">${renderSmallAvatar(user)}</span>
                    <span>${escapeHtml(user.name)}</span>
                  </a>`
               : `<a class="btn btn-primary" href="/auth.html">Log Masuk</a>`
@@ -325,6 +333,7 @@ export async function initShell(activePage) {
           <a href="/index.html">Laman Utama</a>
           <a href="/tentang.html">Tentang Kami</a>
           <a href="/perkhidmatan.html">Perkhidmatan</a>
+          <a href="/blog.html">Blog</a>
           <a href="/hubungi.html">Hubungi</a>
           <a href="/post.html">Mula Menderma</a>
         </div>
@@ -346,7 +355,8 @@ const REVEAL_SELECTOR = [
   '.faq-item',
   '.contact-info-card',
   '.form-card',
-  '.profile-summary-card',
+  '.profile-card',
+  '.blog-card',
   '.detail-panel',
   '.dashboard-row',
   '.state-panel',

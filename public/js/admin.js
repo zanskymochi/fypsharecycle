@@ -18,6 +18,7 @@ const navCountItems = document.getElementById('nav-count-items');
 const navCountRequests = document.getElementById('nav-count-requests');
 const navCountMessages = document.getElementById('nav-count-messages');
 const navCountUsers = document.getElementById('nav-count-users');
+const navCountBlogs = document.getElementById('nav-count-blogs');
 
 const filterItemsInput = document.getElementById('admin-filter-items');
 const filterRequestsInput = document.getElementById('admin-filter-requests');
@@ -28,6 +29,8 @@ const listItemsEl = document.getElementById('admin-list-items');
 const listRequestsEl = document.getElementById('admin-list-requests');
 const listMessagesEl = document.getElementById('admin-list-messages');
 const listUsersEl = document.getElementById('admin-list-users');
+const listBlogsEl = document.getElementById('admin-list-blogs');
+const newBlogBtn = document.getElementById('admin-new-blog-btn');
 
 const tabs = Array.from(document.querySelectorAll('.admin-sidebar [role="tab"]'));
 
@@ -42,9 +45,30 @@ const closePreviewBtn = document.getElementById('close-site-preview');
 const returnAdminBtn = document.getElementById('return-admin-btn');
 const previewFrame = document.getElementById('site-preview-frame');
 
+const blogModalBackdrop = document.getElementById('admin-blog-modal');
+const closeBlogModalBtn = document.getElementById('close-admin-blog-modal');
+const cancelBlogModalBtn = document.getElementById('cancel-admin-blog-modal');
+const blogModalTitleEl = document.getElementById('admin-blog-modal-title');
+const blogFormEl = document.getElementById('admin-blog-form');
+const blogErrorEl = document.getElementById('admin-blog-error');
+const blogTitleInput = document.getElementById('blog-title-input');
+const blogLocationInput = document.getElementById('blog-location-input');
+const blogDateInput = document.getElementById('blog-date-input');
+const blogSummaryInput = document.getElementById('blog-summary-input');
+const blogContentInput = document.getElementById('blog-content-input');
+const blogImageInput = document.getElementById('blog-image-input');
+const blogPreviewBox = document.getElementById('blog-image-preview-box');
+const blogPreviewImg = document.getElementById('blog-image-preview');
+const blogRemoveImageWrap = document.getElementById('blog-remove-image-wrap');
+const blogRemoveImageBtn = document.getElementById('blog-remove-image-btn');
+const blogSaveBtn = document.getElementById('admin-blog-save-btn');
+
 let currentUser = null;
-let state = { items: [], users: [], requests: [], messages: [] };
+let state = { items: [], users: [], requests: [], messages: [], blogs: [] };
 let pendingDelete = null;
+let editingBlogId = '';
+let removeBlogImageFlag = false;
+let blogPreviewObjectUrl = '';
 
 const deleteModal = bindModal({
   backdrop: deleteBackdrop,
@@ -81,10 +105,18 @@ confirmDeleteBtn.addEventListener('click', async () => {
     const endpoint =
       pendingDelete.type === 'item'
         ? `/api/admin/items/${encodeURIComponent(pendingDelete.id)}`
+        : pendingDelete.type === 'blog'
+        ? `/api/admin/blogs/${encodeURIComponent(pendingDelete.id)}`
         : `/api/admin/messages/${encodeURIComponent(pendingDelete.id)}`;
     await apiRequest(endpoint, { method: 'DELETE' });
     deleteModal.close();
-    showToast(pendingDelete.type === 'item' ? 'Iklan telah dipadam.' : 'Mesej telah dipadam.');
+    showToast(
+      pendingDelete.type === 'item'
+        ? 'Iklan telah dipadam.'
+        : pendingDelete.type === 'blog'
+        ? 'Artikel blog telah dipadam.'
+        : 'Mesej telah dipadam.'
+    );
     await loadOverview();
   } catch (err) {
     deleteModal.close();
@@ -135,6 +167,7 @@ function renderOverview() {
   navCountRequests.textContent = String(pendingRequests.length);
   navCountMessages.textContent = String(state.messages.length);
   navCountUsers.textContent = String(state.users.length);
+  navCountBlogs.textContent = String((state.blogs || []).length);
 
   countsEl.innerHTML = `
     <div class="admin-count-card">
@@ -448,12 +481,51 @@ function renderUsers() {
   `;
 }
 
+function renderBlogs() {
+  const blogs = state.blogs || [];
+  if (!blogs.length) {
+    listBlogsEl.innerHTML = `
+      <div class="state-panel">
+        <h3>Belum ada artikel blog</h3>
+        <p>Klik Tambah Artikel Blog untuk berkongsi aktiviti atau program komuniti ShareCycle.</p>
+      </div>
+    `;
+    return;
+  }
+
+  listBlogsEl.innerHTML = `
+    <div class="dashboard-list">
+      ${blogs
+        .map(
+          (blog) => `
+            <article class="dashboard-row">
+              <div class="dashboard-row-main">
+                <div class="item-tags">
+                  ${blog.eventDate ? `<span class="tag tag-status-tersedia">${escapeHtml(blog.eventDate)}</span>` : ''}
+                  ${blog.location ? `<span class="tag tag-category">${escapeHtml(blog.location)}</span>` : ''}
+                </div>
+                <h3><a href="/blog.html?id=${encodeURIComponent(blog.id)}" target="_blank" rel="noopener noreferrer">${escapeHtml(blog.title)}</a></h3>
+                <p class="field-hint">${escapeHtml(blog.summary)}</p>
+              </div>
+              <div class="dashboard-row-actions">
+                <button type="button" class="btn btn-secondary" data-admin-edit-blog="${escapeHtml(blog.id)}">Sunting</button>
+                <button type="button" class="btn btn-danger" data-admin-delete-blog="${escapeHtml(blog.id)}" data-delete-label="${escapeHtml(blog.title)}">Padam</button>
+              </div>
+            </article>
+          `
+        )
+        .join('')}
+    </div>
+  `;
+}
+
 function renderAll() {
   renderOverview();
   renderItems();
   renderRequests();
   renderMessages();
   renderUsers();
+  renderBlogs();
 }
 
 workspaceEl.addEventListener('change', async (event) => {
@@ -527,6 +599,25 @@ workspaceEl.addEventListener('click', async (event) => {
     return;
   }
 
+  const editBlogBtn = event.target.closest('[data-admin-edit-blog]');
+  if (editBlogBtn) {
+    const blogId = editBlogBtn.getAttribute('data-admin-edit-blog');
+    const blog = (state.blogs || []).find((b) => b.id === blogId);
+    if (blog) openBlogEditor(blog, editBlogBtn);
+    return;
+  }
+
+  const delBlogBtn = event.target.closest('[data-admin-delete-blog]');
+  if (delBlogBtn) {
+    pendingDelete = {
+      type: 'blog',
+      id: delBlogBtn.getAttribute('data-admin-delete-blog'),
+    };
+    deleteCopyEl.textContent = `Artikel blog "${delBlogBtn.getAttribute('data-delete-label')}" akan dipadamkan secara kekal.`;
+    deleteModal.open(delBlogBtn);
+    return;
+  }
+
   const roleBtn = event.target.closest('[data-toggle-role]');
   if (roleBtn) {
     const uid = roleBtn.getAttribute('data-toggle-role');
@@ -543,6 +634,142 @@ workspaceEl.addEventListener('click', async (event) => {
       showToast(err.message || 'Gagal menukar peranan pengguna.');
       roleBtn.disabled = false;
     }
+  }
+});
+
+const blogModal = bindModal({
+  backdrop: blogModalBackdrop,
+  closeBtn: closeBlogModalBtn,
+  onClose: () => {
+    blogErrorEl.hidden = true;
+    blogErrorEl.textContent = '';
+  },
+});
+
+cancelBlogModalBtn.addEventListener('click', () => blogModal.close());
+
+function openBlogEditor(blog, trigger) {
+  editingBlogId = blog ? blog.id : '';
+  removeBlogImageFlag = false;
+  blogImageInput.value = '';
+  blogErrorEl.hidden = true;
+  blogModalTitleEl.textContent = blog ? 'Sunting Artikel Blog' : 'Tambah Artikel Blog';
+  blogTitleInput.value = blog?.title || '';
+  blogLocationInput.value = blog?.location || '';
+  blogDateInput.value = blog?.eventDate || '';
+  blogSummaryInput.value = blog?.summary || '';
+  blogContentInput.value = blog?.content || '';
+
+  if (blog?.imageUrl) {
+    blogPreviewImg.src = blog.imageUrl;
+    blogPreviewBox.hidden = false;
+    blogRemoveImageWrap.hidden = false;
+  } else {
+    blogPreviewImg.src = '';
+    blogPreviewBox.hidden = true;
+    blogRemoveImageWrap.hidden = true;
+  }
+  blogModal.open(trigger);
+}
+
+if (newBlogBtn) {
+  newBlogBtn.addEventListener('click', (event) => openBlogEditor(null, event.currentTarget));
+}
+
+blogImageInput.addEventListener('change', () => {
+  blogErrorEl.hidden = true;
+  const file = blogImageInput.files?.[0];
+  if (!file) return;
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    blogErrorEl.textContent = 'Format gambar tidak disokong. Sila pilih JPG, PNG, atau WebP.';
+    blogErrorEl.hidden = false;
+    blogImageInput.value = '';
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    blogErrorEl.textContent = 'Saiz gambar melebihi had 5MB.';
+    blogErrorEl.hidden = false;
+    blogImageInput.value = '';
+    return;
+  }
+  if (blogPreviewObjectUrl) URL.revokeObjectURL(blogPreviewObjectUrl);
+  blogPreviewObjectUrl = URL.createObjectURL(file);
+  blogPreviewImg.src = blogPreviewObjectUrl;
+  blogPreviewBox.hidden = false;
+  blogRemoveImageWrap.hidden = false;
+  removeBlogImageFlag = false;
+});
+
+blogRemoveImageBtn.addEventListener('click', () => {
+  blogImageInput.value = '';
+  if (blogPreviewObjectUrl) {
+    URL.revokeObjectURL(blogPreviewObjectUrl);
+    blogPreviewObjectUrl = '';
+  }
+  blogPreviewImg.src = '';
+  blogPreviewBox.hidden = true;
+  blogRemoveImageWrap.hidden = true;
+  removeBlogImageFlag = true;
+});
+
+blogFormEl.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  blogErrorEl.hidden = true;
+
+  const title = blogTitleInput.value.trim();
+  const location = blogLocationInput.value.trim();
+  const eventDate = blogDateInput.value.trim();
+  const summary = blogSummaryInput.value.trim();
+  const content = blogContentInput.value.trim();
+
+  if (title.length < 4) {
+    blogErrorEl.textContent = 'Tajuk artikel mesti sekurang-kurangnya 4 aksara.';
+    blogErrorEl.hidden = false;
+    blogTitleInput.focus();
+    return;
+  }
+  if (summary.length < 10) {
+    blogErrorEl.textContent = 'Ringkasan artikel mesti sekurang-kurangnya 10 aksara.';
+    blogErrorEl.hidden = false;
+    blogSummaryInput.focus();
+    return;
+  }
+  if (content.length < 20) {
+    blogErrorEl.textContent = 'Kandungan cerita mesti sekurang-kurangnya 20 aksara.';
+    blogErrorEl.hidden = false;
+    blogContentInput.focus();
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('title', title);
+  formData.append('location', location);
+  formData.append('eventDate', eventDate);
+  formData.append('summary', summary);
+  formData.append('content', content);
+  if (blogImageInput.files?.[0]) {
+    formData.append('image', blogImageInput.files[0]);
+  }
+  if (editingBlogId && removeBlogImageFlag) {
+    formData.append('removeImage', 'true');
+  }
+
+  blogSaveBtn.disabled = true;
+  blogSaveBtn.textContent = 'Menyimpan...';
+
+  try {
+    const endpoint = editingBlogId ? `/api/admin/blogs/${encodeURIComponent(editingBlogId)}` : '/api/admin/blogs';
+    const method = editingBlogId ? 'PUT' : 'POST';
+    await apiRequest(endpoint, { method, body: formData });
+    blogModal.close();
+    showToast(editingBlogId ? 'Artikel blog dikemas kini.' : 'Artikel blog baharu disiarkan.');
+    await loadOverview();
+  } catch (err) {
+    blogErrorEl.textContent = err.message || 'Gagal menyimpan artikel blog.';
+    blogErrorEl.hidden = false;
+  } finally {
+    blogSaveBtn.disabled = false;
+    blogSaveBtn.textContent = 'Simpan Artikel';
   }
 });
 

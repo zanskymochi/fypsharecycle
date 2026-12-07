@@ -41,7 +41,7 @@ export class LocalJsonStore {
     fs.mkdirSync(this.uploadsDir, { recursive: true });
 
     if (!fs.existsSync(this.dbFile)) {
-      this._writeDb({ users: [], items: [], requests: [], messages: [] });
+      this._writeDb({ users: [], items: [], requests: [], messages: [], blogs: [] });
     }
   }
 
@@ -53,9 +53,10 @@ export class LocalJsonStore {
         items: Array.isArray(parsed.items) ? parsed.items : [],
         requests: Array.isArray(parsed.requests) ? parsed.requests : [],
         messages: Array.isArray(parsed.messages) ? parsed.messages : [],
+        blogs: Array.isArray(parsed.blogs) ? parsed.blogs : [],
       };
     } catch {
-      return { users: [], items: [], requests: [], messages: [] };
+      return { users: [], items: [], requests: [], messages: [], blogs: [] };
     }
   }
 
@@ -246,6 +247,53 @@ export class LocalJsonStore {
     db.messages = db.messages.filter((msg) => msg.id !== id);
     if (db.messages.length === before) return false;
     this._writeDb(db);
+    return true;
+  }
+
+  async listBlogs() {
+    const db = this._readDb();
+    return [...db.blogs].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  }
+
+  async getBlogById(id) {
+    const db = this._readDb();
+    return db.blogs.find((b) => b.id === id) || null;
+  }
+
+  async createBlog(blogData) {
+    const db = this._readDb();
+    const now = new Date().toISOString();
+    const record = {
+      id: crypto.randomUUID(),
+      ...blogData,
+      createdAt: now,
+      updatedAt: now,
+    };
+    db.blogs.push(record);
+    this._writeDb(db);
+    return record;
+  }
+
+  async updateBlog(id, updates) {
+    const db = this._readDb();
+    const idx = db.blogs.findIndex((b) => b.id === id);
+    if (idx === -1) return null;
+    db.blogs[idx] = {
+      ...db.blogs[idx],
+      ...updates,
+      updatedAt: new Date().toISOString(),
+    };
+    this._writeDb(db);
+    return db.blogs[idx];
+  }
+
+  async deleteBlog(id) {
+    const db = this._readDb();
+    const existing = db.blogs.find((b) => b.id === id);
+    if (!existing) return false;
+    db.blogs = db.blogs.filter((b) => b.id !== id);
+    this._writeDb(db);
+    await this.deleteImage(existing.imageUrl);
     return true;
   }
 }
@@ -481,6 +529,53 @@ export class FirebaseStore {
     const existing = await ref.get();
     if (!existing.exists) return false;
     await ref.delete();
+    return true;
+  }
+
+  async listBlogs() {
+    const snap = await this.db.collection('blogs').orderBy('createdAt', 'desc').get();
+    return snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+  }
+
+  async getBlogById(id) {
+    const doc = await this.db.collection('blogs').doc(id).get();
+    return doc.exists ? { id: doc.id, ...doc.data() } : null;
+  }
+
+  async createBlog(blogData) {
+    const now = new Date().toISOString();
+    const ref = this.db.collection('blogs').doc();
+    const record = {
+      id: ref.id,
+      ...blogData,
+      createdAt: now,
+      updatedAt: now,
+    };
+    await ref.set(record);
+    return record;
+  }
+
+  async updateBlog(id, updates) {
+    const ref = this.db.collection('blogs').doc(id);
+    const existing = await ref.get();
+    if (!existing.exists) return null;
+    const merged = {
+      ...existing.data(),
+      ...updates,
+      id,
+      updatedAt: new Date().toISOString(),
+    };
+    await ref.set(merged, { merge: true });
+    return merged;
+  }
+
+  async deleteBlog(id) {
+    const ref = this.db.collection('blogs').doc(id);
+    const existing = await ref.get();
+    if (!existing.exists) return false;
+    const blog = existing.data();
+    await ref.delete();
+    await this.deleteImage(blog.imageUrl);
     return true;
   }
 }

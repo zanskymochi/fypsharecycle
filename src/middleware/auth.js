@@ -42,6 +42,7 @@ export function createAuthMiddleware({ firebaseContext, store }) {
         area: profile?.area || '',
         phone: profile?.phone || '',
         bio: profile?.bio || '',
+        avatarUrl: profile?.avatarUrl || '',
         role,
         createdAt: profile?.createdAt || '',
       };
@@ -58,6 +59,7 @@ export function createAuthMiddleware({ firebaseContext, store }) {
       area: profile.area || '',
       phone: profile.phone || '',
       bio: profile.bio || '',
+      avatarUrl: profile.avatarUrl || '',
       role,
       createdAt: profile.createdAt || '',
     };

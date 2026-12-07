@@ -85,6 +85,17 @@
               <span>Maklumat Pengguna</span>
               <span class="admin-nav-count" id="nav-count-users">0</span>
             </button>
+            <button
+              class="admin-nav-btn"
+              type="button"
+              role="tab"
+              id="admin-tab-blogs"
+              aria-selected="false"
+              aria-controls="admin-panel-blogs"
+            >
+              <span>Pengurusan Blog</span>
+              <span class="admin-nav-count" id="nav-count-blogs">0</span>
+            </button>
           </div>
         </aside>
 
@@ -140,6 +151,14 @@
             </div>
             <div id="admin-list-users"></div>
           </div>
+
+          <div class="tab-panel" id="admin-panel-blogs" role="tabpanel" aria-labelledby="admin-tab-blogs" hidden>
+            <div class="admin-section-head">
+              <h2>Pengurusan Blog</h2>
+              <button type="button" class="btn btn-primary" id="admin-new-blog-btn">Tambah Artikel Blog</button>
+            </div>
+            <div id="admin-list-blogs"></div>
+          </div>
         </div>
       </section>
     </div>
@@ -180,6 +199,63 @@
         width="1200"
         height="720"
       ></iframe>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="admin-blog-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-blog-modal-title">
+      <div class="modal-header">
+        <h2 id="admin-blog-modal-title">Tambah Artikel Blog</h2>
+        <button type="button" class="modal-close" id="close-admin-blog-modal" aria-label="Tutup borang blog">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <form class="form-stack" id="admin-blog-form" novalidate>
+        <div class="alert alert-error" id="admin-blog-error" role="alert" hidden></div>
+
+        <div class="field">
+          <label for="blog-title-input">Tajuk aktiviti</label>
+          <input class="field-input" id="blog-title-input" name="title" type="text" maxlength="120" required placeholder="Contoh: Jelajah Kitar Semula di Kolej Kediaman">
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="blog-location-input">Lokasi acara</label>
+            <input class="field-input" id="blog-location-input" name="location" type="text" maxlength="100" placeholder="Contoh: Dewan Terbuka UKM, Bangi">
+          </div>
+          <div class="field">
+            <label for="blog-date-input">Tarikh acara</label>
+            <input class="field-input" id="blog-date-input" name="eventDate" type="text" maxlength="40" placeholder="Contoh: 15 Nov 2026">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="blog-summary-input">Ringkasan pendek</label>
+          <input class="field-input" id="blog-summary-input" name="summary" type="text" maxlength="240" required placeholder="Satu atau dua ayat ringkas mengenai aktiviti hari itu">
+        </div>
+
+        <div class="field">
+          <label for="blog-content-input">Cerita dan catatan aktiviti</label>
+          <textarea class="field-textarea" id="blog-content-input" name="content" maxlength="5000" required placeholder="Ceritakan apa yang berlaku pada hari tersebut, sambutan komuniti, dan hasil kutipan atau agihan..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="blog-image-input">Gambar acara (JPG, PNG, WebP, maksimum 5MB)</label>
+          <input class="field-input" id="blog-image-input" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+          <div class="image-preview-box" id="blog-image-preview-box" hidden>
+            <img id="blog-image-preview" src="" alt="Pratonton gambar acara blog" width="400" height="225">
+          </div>
+          <div id="blog-remove-image-wrap" hidden>
+            <button type="button" class="btn btn-secondary" id="blog-remove-image-btn">Buang Gambar</button>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-primary" type="submit" id="admin-blog-save-btn">Simpan Artikel</button>
+          <button class="btn btn-secondary" type="button" id="cancel-admin-blog-modal">Batal</button>
+        </div>
+      </form>
     </div>
   </div>
 

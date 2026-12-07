@@ -10,6 +10,7 @@ const statusSelect = document.getElementById('filter-status');
 const areaInput = document.getElementById('filter-area');
 const resetBtn = document.getElementById('reset-filters-btn');
 const categoryPillsEl = document.getElementById('category-pills');
+const conditionPillsEl = document.getElementById('condition-pills');
 const activeFiltersEl = document.getElementById('active-filters');
 const catalogContainer = document.getElementById('catalog-container');
 const resultCount = document.getElementById('result-count');
@@ -22,10 +23,11 @@ const welcomeSwipeLabel = document.getElementById('welcome-swipe-label');
 
 let areaTimer = null;
 let searchTimer = null;
+let categoryCountsLoaded = false;
 
 function currentFilters() {
   return {
-    q: quickSearchInput.value.trim(),
+    q: quickSearchInput ? quickSearchInput.value.trim() : '',
     category: categorySelect.value,
     condition: conditionSelect.value,
     status: statusSelect.value,
@@ -129,7 +131,7 @@ function renderEmpty(filtered) {
 }
 
 function renderItems(items) {
-  resultCount.textContent = `${items.length} iklan barangan`;
+  resultCount.textContent = `${items.length} BARANGAN SEPADAN`;
   const cards = items
     .map((item, idx) => {
       const media = item.imageUrl
@@ -148,22 +150,16 @@ function renderItems(items) {
               ${media}
             </a>
             <span class="media-badge-tl">${escapeHtml(item.category)}</span>
-            <span class="media-badge-br">${escapeHtml(item.area)}</span>
+            <span class="media-badge-br">${escapeHtml(item.status)}</span>
           </div>
           <div class="item-body">
-            <div class="item-tags">
-              <span class="tag ${statusTagClass(item.status)}">${escapeHtml(item.status)}</span>
-              <span class="tag tag-category">${escapeHtml(item.condition)}</span>
+            <div class="item-title-row">
+              <h3 class="item-title">
+                <a href="/item.html?id=${encodeURIComponent(item.id)}">${escapeHtml(item.title)}</a>
+              </h3>
+              <span class="item-date-mono">${escapeHtml(formatDateMalay(item.createdAt))}</span>
             </div>
-            <span class="donor-line">Penderma: ${escapeHtml(item.ownerName)}</span>
-            <h3 class="item-title">
-              <a href="/item.html?id=${encodeURIComponent(item.id)}">${escapeHtml(item.title)}</a>
-            </h3>
-            <p class="item-excerpt">${escapeHtml(item.description)}</p>
-            <div class="item-meta">
-              <span>${escapeHtml(item.area)}</span>
-              <span>${escapeHtml(formatDateMalay(item.createdAt))}</span>
-            </div>
+            <p class="item-sub-mono">${escapeHtml(item.area)} · ${escapeHtml(item.ownerName)} · ${escapeHtml(item.condition)}</p>
             <div class="item-footer-action">
               <a class="btn btn-secondary" href="/item.html?id=${encodeURIComponent(item.id)}">${
                 item.status === 'Tersedia' ? 'Mohon Barangan Ini (RM 0)' : 'Lihat Butiran'
@@ -239,17 +235,39 @@ window.addEventListener('pageshow', () => {
   document.querySelectorAll('.item-zoom-backdrop, .item-zoom-clone').forEach((el) => el.remove());
 });
 
-function syncCategoryPills(selectedCategory) {
-  if (!categoryPillsEl) return;
+function syncFilterPills(selectedCategory, selectedCondition) {
+  if (categoryPillsEl) {
+    categoryPillsEl.querySelectorAll('[data-quick-category]').forEach((btn) => {
+      const val = btn.getAttribute('data-quick-category') || '';
+      btn.setAttribute('aria-pressed', String(val === selectedCategory));
+    });
+  }
+  if (conditionPillsEl) {
+    conditionPillsEl.querySelectorAll('[data-quick-condition]').forEach((btn) => {
+      const val = btn.getAttribute('data-quick-condition') || '';
+      btn.setAttribute('aria-pressed', String(val === selectedCondition));
+    });
+  }
+}
+
+function updatePillCounts(allItems) {
+  if (!categoryPillsEl || categoryCountsLoaded) return;
+  categoryCountsLoaded = true;
+  const counts = new Map();
+  allItems.forEach((item) => {
+    counts.set(item.category, (counts.get(item.category) || 0) + 1);
+  });
   categoryPillsEl.querySelectorAll('[data-quick-category]').forEach((btn) => {
     const val = btn.getAttribute('data-quick-category') || '';
-    btn.setAttribute('aria-pressed', String(val === selectedCategory));
+    const count = val === '' ? allItems.length : counts.get(val) || 0;
+    const baseLabel = val === '' ? 'SEMUA' : val.toUpperCase();
+    btn.innerHTML = `${escapeHtml(baseLabel)} <span class="catalog-pill-count">${count}</span>`;
   });
 }
 
 async function loadCatalog() {
   const filters = currentFilters();
-  syncCategoryPills(filters.category);
+  syncFilterPills(filters.category, filters.condition);
   renderActiveFilterChips(filters);
   renderLoading();
   try {
@@ -259,6 +277,9 @@ async function loadCatalog() {
     });
     const queryString = params.toString() ? `?${params.toString()}` : '';
     const { items } = await apiRequest(`/api/items${queryString}`);
+    if (!hasActiveFilters(filters)) {
+      updatePillCounts(items || []);
+    }
     if (!items || items.length === 0) {
       renderEmpty(hasActiveFilters(filters));
       return;
@@ -270,7 +291,7 @@ async function loadCatalog() {
 }
 
 function resetFilters() {
-  quickSearchInput.value = '';
+  if (quickSearchInput) quickSearchInput.value = '';
   categorySelect.value = '';
   conditionSelect.value = '';
   statusSelect.value = '';
@@ -278,23 +299,36 @@ function resetFilters() {
   loadCatalog();
 }
 
-quickSearchForm.addEventListener('submit', (event) => {
-  event.preventDefault();
-  clearTimeout(searchTimer);
-  loadCatalog();
-  document.getElementById('katalog')?.scrollIntoView({ behavior: 'smooth' });
-});
+if (quickSearchForm) {
+  quickSearchForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    clearTimeout(searchTimer);
+    loadCatalog();
+    document.getElementById('katalog')?.scrollIntoView({ behavior: 'smooth' });
+  });
+}
 
-quickSearchInput.addEventListener('input', () => {
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(loadCatalog, 250);
-});
+if (quickSearchInput) {
+  quickSearchInput.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(loadCatalog, 250);
+  });
+}
 
 if (categoryPillsEl) {
   categoryPillsEl.addEventListener('click', (event) => {
     const btn = event.target.closest('[data-quick-category]');
     if (!btn) return;
     categorySelect.value = btn.getAttribute('data-quick-category') || '';
+    loadCatalog();
+  });
+}
+
+if (conditionPillsEl) {
+  conditionPillsEl.addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-quick-condition]');
+    if (!btn) return;
+    conditionSelect.value = btn.getAttribute('data-quick-condition') || '';
     loadCatalog();
   });
 }

@@ -7,7 +7,7 @@
   <meta name="description" content="ShareCycle menghubungkan penderma dengan penerima secara terus dan telus untuk berkongsi barangan terpakai secara percuma.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/components.css">
@@ -43,10 +43,30 @@
 
   <main id="main-content">
     <section class="hero-banner" aria-labelledby="hero-heading">
+      <svg class="hero-wave-bg" viewBox="0 0 1440 420" preserveAspectRatio="none" aria-hidden="true">
+        <path
+          fill="#E6F4EE"
+          d="M0,360 C240,390 460,260 720,250 C980,240 1200,110 1440,55 L1440,420 L0,420 Z"
+        ></path>
+        <path
+          fill="#10B981"
+          fill-opacity="0.24"
+          d="M0,390 C280,350 510,305 780,275 C1050,245 1240,150 1440,105 L1440,420 L0,420 Z"
+        ></path>
+        <path
+          fill="#047857"
+          d="M120,420 C390,365 620,335 880,295 C1120,258 1280,195 1440,145 L1440,420 Z"
+        ></path>
+        <path
+          fill="#0B2E22"
+          d="M360,420 C640,392 920,372 1440,332 L1440,420 Z"
+        ></path>
+      </svg>
+
       <div class="container hero-inner">
         <div class="hero-copy">
           <h1 id="hero-heading">
-            Beri Barangan Anda
+            <span class="hero-kicker-line">Beri Barangan Anda</span>
             <span class="hero-highlight">Kehidupan Baharu</span>
           </h1>
           <p>ShareCycle menghubungkan penderma dengan penerima secara terus dan telus. Senaraikan baju, perabot, seluar, atau buku yang tidak lagi digunakan untuk disalurkan kepada jiran dan komuniti yang memerlukan.</p>
@@ -54,57 +74,41 @@
             <a class="btn btn-hero-primary" href="/post.html">Mula Menderma (Percuma)</a>
             <a class="btn btn-hero-outline" href="#katalog">Cari Barangan Komuniti</a>
           </div>
-
-          <form class="quick-search-box" id="quick-search-form" role="search" aria-label="Carian pantas katalog">
-            <label for="quick-search-input">Cari sumbangan mengikut nama barang atau kawasan</label>
-            <div class="quick-search-row">
-              <input
-                class="field-input"
-                id="quick-search-input"
-                name="q"
-                type="search"
-                placeholder="Contoh: sofa, buku rujukan, Bangi"
-              >
-              <button class="btn btn-primary" type="submit">Cari</button>
-            </div>
-          </form>
         </div>
 
-        <div class="hero-collage" aria-label="Contoh sumbangan komuniti ShareCycle">
+        <div class="hero-collage hero-collage-layered" aria-label="Contoh sumbangan komuniti ShareCycle">
           <a class="hero-photo-main" href="#katalog" aria-label="Lihat sofa dan perabot percuma dalam katalog">
             <img
               src="/images/demo/sofa-2-tempat-duduk.jpg"
               alt="Sofa ruang tamu 2 tempat duduk yang disumbangkan secara percuma"
               width="480"
-              height="600"
+              height="380"
               fetchpriority="high"
             >
             <span class="hero-photo-caption">Perabot · Bangi</span>
           </a>
 
-          <div class="hero-photo-stack">
-            <a class="hero-photo-sub" href="#katalog" aria-label="Lihat buku rujukan dalam katalog">
-              <img
-                src="/images/demo/koleksi-buku.jpg"
-                alt="Koleksi buku rujukan dan novel terpakai"
-                width="360"
-                height="270"
-                fetchpriority="high"
-              >
-              <span class="hero-photo-caption">Buku · Petaling Jaya</span>
-            </a>
+          <a class="hero-photo-float hero-photo-float-top" href="#katalog" aria-label="Lihat buku rujukan dalam katalog">
+            <img
+              src="/images/demo/koleksi-buku.jpg"
+              alt="Koleksi buku rujukan dan novel terpakai"
+              width="320"
+              height="240"
+              fetchpriority="high"
+            >
+            <span class="hero-photo-caption">Buku · Petaling Jaya</span>
+          </a>
 
-            <a class="hero-photo-sub" href="#katalog" aria-label="Lihat meja belajar dalam katalog">
-              <img
-                src="/images/demo/meja-belajar.jpg"
-                alt="Meja belajar kayu terpakai dalam keadaan baik"
-                width="360"
-                height="270"
-                fetchpriority="high"
-              >
-              <span class="hero-photo-caption">Meja Belajar · Shah Alam</span>
-            </a>
-          </div>
+          <a class="hero-photo-float hero-photo-float-bottom" href="#katalog" aria-label="Lihat meja belajar dalam katalog">
+            <img
+              src="/images/demo/meja-belajar.jpg"
+              alt="Meja belajar kayu terpakai dalam keadaan baik"
+              width="320"
+              height="240"
+              fetchpriority="high"
+            >
+            <span class="hero-photo-caption">Meja Belajar · Shah Alam</span>
+          </a>
         </div>
       </div>
     </section>
@@ -166,31 +170,41 @@
       </div>
     </section>
 
-    <section class="catalog-section" id="katalog" aria-labelledby="catalog-heading">
+    <section class="catalog-section catalog-editorial" id="katalog" aria-labelledby="catalog-heading">
       <div class="container">
         <div class="section-header">
           <div>
             <h2 id="catalog-heading">Sumbangan Terkini Daripada Komuniti</h2>
-            <p class="result-count" id="result-count" aria-live="polite"></p>
+            <p class="catalog-mono-count" id="result-count" aria-live="polite"></p>
           </div>
           <a class="nav-link" href="/post.html">Sumbang Barangan Anda</a>
         </div>
 
-        <div class="category-pills" id="category-pills" role="group" aria-label="Pilih kategori pantas">
-          <button type="button" class="category-pill-btn" data-quick-category="" aria-pressed="true">Semua</button>
-          <button type="button" class="category-pill-btn" data-quick-category="Perabot" aria-pressed="false">Perabot</button>
-          <button type="button" class="category-pill-btn" data-quick-category="Elektronik" aria-pressed="false">Elektronik</button>
-          <button type="button" class="category-pill-btn" data-quick-category="Buku &amp; Alat Tulis" aria-pressed="false">Buku &amp; Alat Tulis</button>
-          <button type="button" class="category-pill-btn" data-quick-category="Pakaian" aria-pressed="false">Pakaian</button>
-          <button type="button" class="category-pill-btn" data-quick-category="Perkakas Dapur" aria-pressed="false">Perkakas Dapur</button>
-          <button type="button" class="category-pill-btn" data-quick-category="Kanak-kanak" aria-pressed="false">Kanak-kanak</button>
-        </div>
+        <div class="catalog-filter-rows" aria-label="Penapis katalog barangan">
+          <div class="catalog-filter-row">
+            <span class="catalog-row-label">KATEGORI</span>
+            <div class="catalog-row-pills" id="category-pills" role="group" aria-label="Pilih kategori">
+              <button type="button" class="catalog-pill" data-quick-category="" aria-pressed="true">SEMUA</button>
+              <button type="button" class="catalog-pill" data-quick-category="Perabot" aria-pressed="false">PERABOT</button>
+              <button type="button" class="catalog-pill" data-quick-category="Elektronik" aria-pressed="false">ELEKTRONIK</button>
+              <button type="button" class="catalog-pill" data-quick-category="Buku &amp; Alat Tulis" aria-pressed="false">BUKU &amp; ALAT TULIS</button>
+              <button type="button" class="catalog-pill" data-quick-category="Pakaian" aria-pressed="false">PAKAIAN</button>
+              <button type="button" class="catalog-pill" data-quick-category="Perkakas Dapur" aria-pressed="false">PERKAKAS DAPUR</button>
+              <button type="button" class="catalog-pill" data-quick-category="Kanak-kanak" aria-pressed="false">KANAK-KANAK</button>
+            </div>
+          </div>
 
-        <form class="filter-panel" id="filter-form" aria-label="Penapis katalog barangan">
-          <div class="filter-grid">
-            <div class="field">
-              <label for="filter-category">Kategori</label>
-              <select class="field-select" id="filter-category" name="category">
+          <div class="catalog-filter-row">
+            <span class="catalog-row-label">KEADAAN</span>
+            <div class="catalog-row-pills" id="condition-pills" role="group" aria-label="Pilih keadaan barang">
+              <button type="button" class="catalog-pill" data-quick-condition="" aria-pressed="true">SEMUA</button>
+              <button type="button" class="catalog-pill" data-quick-condition="Seperti Baharu" aria-pressed="false">SEPERTI BAHARU</button>
+              <button type="button" class="catalog-pill" data-quick-condition="Baik" aria-pressed="false">BAIK</button>
+              <button type="button" class="catalog-pill" data-quick-condition="Perlu Baiki Ringan" aria-pressed="false">PERLU BAIKI RINGAN</button>
+            </div>
+
+            <form class="catalog-inline-controls" id="filter-form">
+              <select class="catalog-mini-select" id="filter-category" name="category" aria-label="Kategori" hidden>
                 <option value="">Semua kategori</option>
                 <option value="Perabot">Perabot</option>
                 <option value="Elektronik">Elektronik</option>
@@ -200,42 +214,31 @@
                 <option value="Kanak-kanak">Kanak-kanak</option>
                 <option value="Lain-lain">Lain-lain</option>
               </select>
-            </div>
-
-            <div class="field">
-              <label for="filter-condition">Keadaan</label>
-              <select class="field-select" id="filter-condition" name="condition">
+              <select class="catalog-mini-select" id="filter-condition" name="condition" aria-label="Keadaan" hidden>
                 <option value="">Semua keadaan</option>
                 <option value="Seperti Baharu">Seperti Baharu</option>
                 <option value="Baik">Baik</option>
                 <option value="Perlu Baiki Ringan">Perlu Baiki Ringan</option>
               </select>
-            </div>
-
-            <div class="field">
-              <label for="filter-status">Status</label>
-              <select class="field-select" id="filter-status" name="status">
-                <option value="">Semua status</option>
+              <label class="sr-only" for="filter-status">Status</label>
+              <select class="catalog-mini-select" id="filter-status" name="status">
+                <option value="">Semua Status</option>
                 <option value="Tersedia">Tersedia</option>
                 <option value="Ditempah">Ditempah</option>
                 <option value="Sudah Diambil">Sudah Diambil</option>
               </select>
-            </div>
-
-            <div class="field">
-              <label for="filter-area">Kawasan</label>
+              <label class="sr-only" for="filter-area">Kawasan</label>
               <input
-                class="field-input"
+                class="catalog-mini-input"
                 id="filter-area"
                 name="area"
                 type="text"
-                placeholder="Contoh: Shah Alam, Bangi"
+                placeholder="Kawasan (cth: Bangi)"
               >
-            </div>
-
-            <button class="btn btn-secondary" type="button" id="reset-filters-btn">Set Semula</button>
+              <button class="catalog-pill" type="button" id="reset-filters-btn">SET SEMULA</button>
+            </form>
           </div>
-        </form>
+        </div>
 
         <div class="active-filters" id="active-filters" aria-label="Penapis aktif" hidden></div>
 

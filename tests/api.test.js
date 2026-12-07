@@ -204,6 +204,18 @@ describe('ShareCycle API (mod tempatan)', () => {
     assert.equal(pubBody.profile.name, 'Aina Rahman');
     assert.equal(pubBody.profile.email, undefined);
     assert.equal(pubBody.profile.phone, undefined);
+
+    const form = new FormData();
+    form.append('name', 'Aina Rahman');
+    form.append('image', new Blob([Buffer.from('fake-png-bytes')], { type: 'image/png' }), 'avatar.png');
+    const avatarRes = await fetch(`${baseUrl}/api/auth/profile`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${ownerToken}` },
+      body: form,
+    });
+    assert.equal(avatarRes.status, 200);
+    const avatarBody = await avatarRes.json();
+    assert.ok(avatarBody.user.avatarUrl.startsWith('/uploads/'));
   });
 
   it('menghalang pengguna biasa mengakses API admin dan membenarkan admin mengurus data', async () => {
@@ -239,5 +251,48 @@ describe('ShareCycle API (mod tempatan)', () => {
       headers: { Authorization: `Bearer ${adminToken}` },
     });
     assert.equal(delMsgRes.status, 200);
+
+    const denyBlogRes = await fetch(`${baseUrl}/api/admin/blogs`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${requesterToken}`,
+      },
+      body: JSON.stringify({
+        title: 'Ujian Pengguna Biasa',
+        summary: 'Pengguna biasa tidak boleh mencipta blog.',
+        content: 'Kandungan ini sepatutnya ditolak oleh pelayan dengan 403.',
+      }),
+    });
+    assert.equal(denyBlogRes.status, 403);
+
+    const createBlogRes = await fetch(`${baseUrl}/api/admin/blogs`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({
+        title: 'Jelajah Kampus ShareCycle',
+        location: 'Bangi',
+        eventDate: '1 Dis 2026',
+        summary: 'Aktiviti pengumpulan barangan terpakai bersama pelajar.',
+        content: 'Aktiviti bermula pada jam 9 pagi dengan sambutan menggalakkan daripada pelajar.',
+      }),
+    });
+    assert.equal(createBlogRes.status, 201);
+    const createdBlog = await createBlogRes.json();
+
+    const publicBlogsRes = await fetch(`${baseUrl}/api/blogs`);
+    assert.equal(publicBlogsRes.status, 200);
+    const publicBlogs = await publicBlogsRes.json();
+    assert.equal(publicBlogs.blogs.length, 1);
+    assert.equal(publicBlogs.blogs[0].title, 'Jelajah Kampus ShareCycle');
+
+    const delBlogRes = await fetch(`${baseUrl}/api/admin/blogs/${encodeURIComponent(createdBlog.blog.id)}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(delBlogRes.status, 200);
   });
 });

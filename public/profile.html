@@ -21,91 +21,113 @@
   <main id="main-content">
     <div class="container">
       <div class="page-head">
-        <a class="breadcrumb" href="/index.html">Kembali ke Laman Utama</a>
+        <a class="breadcrumb" href="/index.html" id="profile-back-link">Kembali ke Laman Utama</a>
         <h1 id="profile-page-heading">Profil Pengguna</h1>
         <p id="profile-page-subtitle">Maklumat akaun komuniti dan senarai sumbangan barangan terpakai.</p>
       </div>
 
       <div id="profile-gate"></div>
 
-      <section class="profile-layout" id="profile-workspace" hidden aria-label="Maklumat profil">
-        <aside class="profile-summary-card" id="profile-summary"></aside>
+      <div class="profile-container" id="profile-workspace" hidden>
+        <section class="profile-card" id="profile-summary" aria-label="Maklumat profil pengguna"></section>
 
-        <div id="profile-main-panel">
-          <section class="form-card" id="profile-edit-card" hidden aria-labelledby="profile-edit-heading">
-            <h2 id="profile-edit-heading" style="margin-bottom: 1rem;">Kemas Kini Profil</h2>
-            <form class="form-stack" id="profile-form" novalidate>
-              <div class="alert alert-error" id="profile-error" role="alert" hidden></div>
-              <div class="alert alert-success" id="profile-success" role="status" hidden></div>
-
-              <div class="field">
-                <label for="profile-name">Nama penuh</label>
-                <input
-                  class="field-input"
-                  id="profile-name"
-                  name="name"
-                  type="text"
-                  maxlength="80"
-                  required
-                  placeholder="Nama anda"
-                >
-              </div>
-
-              <div class="form-row-2">
-                <div class="field">
-                  <label for="profile-area">Kawasan tempat tinggal</label>
-                  <input
-                    class="field-input"
-                    id="profile-area"
-                    name="area"
-                    type="text"
-                    maxlength="80"
-                    placeholder="Contoh: Shah Alam, Selangor"
-                  >
-                </div>
-
-                <div class="field">
-                  <label for="profile-phone">Nombor telefon / WhatsApp</label>
-                  <input
-                    class="field-input"
-                    id="profile-phone"
-                    name="phone"
-                    type="tel"
-                    maxlength="30"
-                    placeholder="Contoh: 012-3456789"
-                  >
-                </div>
-              </div>
-
-              <div class="field">
-                <label for="profile-bio">Bio ringkas komuniti (pilihan)</label>
-                <textarea
-                  class="field-textarea"
-                  id="profile-bio"
-                  name="bio"
-                  maxlength="300"
-                  placeholder="Contoh: Suka berkongsi buku rujukan dan barangan rumah yang masih elok sekitar hujung minggu."
-                ></textarea>
-                <span class="field-hint">Dipaparkan pada profil awam anda (tanpa mendedahkan e-mel atau nombor telefon).</span>
-              </div>
-
-              <div class="action-row">
-                <button class="btn btn-primary" type="submit" id="profile-save-btn">Simpan Profil</button>
-                <a class="btn btn-secondary" href="/dashboard.html">Urus Iklan Saya</a>
-              </div>
-            </form>
-          </section>
-
-          <section id="profile-items-section" hidden aria-labelledby="profile-items-heading">
-            <div class="section-header">
-              <h2 id="profile-items-heading">Sumbangan Oleh Pengguna Ini</h2>
-            </div>
-            <div id="profile-items-grid"></div>
-          </section>
-        </div>
-      </section>
+        <section id="profile-items-section" hidden aria-labelledby="profile-items-heading">
+          <div class="section-header">
+            <h2 id="profile-items-heading">Sumbangan Oleh Pengguna Ini</h2>
+          </div>
+          <div id="profile-items-grid"></div>
+        </section>
+      </div>
     </div>
   </main>
+
+  <div class="modal-backdrop" id="profile-edit-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-edit-heading">
+      <div class="modal-header">
+        <h2 id="profile-edit-heading">Kemas Kini Profil</h2>
+        <button type="button" class="modal-close" id="close-profile-edit" aria-label="Tutup borang kemas kini profil">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <form class="form-stack" id="profile-form" novalidate>
+        <div class="alert alert-error" id="profile-error" role="alert" hidden></div>
+
+        <div class="field">
+          <label for="profile-avatar-input">Gambar profil (JPG, PNG, WebP, maksimum 5MB)</label>
+          <div class="avatar-upload-row">
+            <div class="avatar-preview-circle" id="avatar-preview-circle" aria-hidden="true"></div>
+            <div class="action-row">
+              <input
+                class="field-input"
+                id="profile-avatar-input"
+                name="image"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+              >
+              <button type="button" class="btn btn-secondary" id="remove-avatar-btn" hidden>Buang Gambar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="profile-name">Nama penuh</label>
+          <input
+            class="field-input"
+            id="profile-name"
+            name="name"
+            type="text"
+            maxlength="80"
+            required
+            placeholder="Nama anda"
+          >
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="profile-area">Kawasan tempat tinggal</label>
+            <input
+              class="field-input"
+              id="profile-area"
+              name="area"
+              type="text"
+              maxlength="80"
+              placeholder="Contoh: Shah Alam, Selangor"
+            >
+          </div>
+
+          <div class="field">
+            <label for="profile-phone">Nombor telefon / WhatsApp</label>
+            <input
+              class="field-input"
+              id="profile-phone"
+              name="phone"
+              type="tel"
+              maxlength="30"
+              placeholder="Contoh: 012-3456789"
+            >
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="profile-bio">Bio ringkas komuniti (pilihan)</label>
+          <textarea
+            class="field-textarea"
+            id="profile-bio"
+            name="bio"
+            maxlength="300"
+            placeholder="Contoh: Suka berkongsi buku rujukan dan barangan rumah yang masih elok sekitar hujung minggu."
+          ></textarea>
+          <span class="field-hint">Dipaparkan pada profil awam anda (tanpa mendedahkan e-mel atau nombor telefon).</span>
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-primary" type="submit" id="profile-save-btn">Simpan Profil</button>
+          <button class="btn btn-secondary" type="button" id="cancel-profile-edit">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <footer id="site-footer"></footer>
 

@@ -6,6 +6,7 @@ import { createStore } from './repositories/store.js';
 import { createAuthMiddleware } from './middleware/auth.js';
 import { createAdminRouter } from './routes/admin.js';
 import { createAuthRouter } from './routes/auth.js';
+import { createBlogsRouter } from './routes/blogs.js';
 import { createContactRouter } from './routes/contact.js';
 import { createItemsRouter } from './routes/items.js';
 import { createRequestsRouter } from './routes/requests.js';
@@ -42,6 +43,7 @@ export function createApp(options = {}) {
 
   app.use('/api/auth', createAuthRouter({ firebaseContext, store, requireAuth }));
   app.use('/api/items', createItemsRouter({ store, requireAuth, optionalAuth }));
+  app.use('/api/blogs', createBlogsRouter({ store }));
   app.use('/api', createRequestsRouter({ store, requireAuth }));
   app.use('/api', createContactRouter({ store }));
   app.use('/api/admin', createAdminRouter({ store, requireAuth, requireAdmin }));
